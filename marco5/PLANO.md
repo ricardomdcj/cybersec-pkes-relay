@@ -37,6 +37,10 @@ O artigo desenvolvido no Overleaf do professor não precisa de ZIP, mas o Overle
 6. **Repositório.** Seção de 0,52 m com M-19 em `data/runs/README.md` (pode estar faltando). Atualizar README.
 7. **Ainda em aberto.** O número de campanhas válidas (137) deve ser confirmado em `data/runs/INDEX.csv`. O Python 3.14 na tabela de ferramentas do artigo não foi verificado.
 
+## Uso de IA (exigência da UNIFEI)
+
+O artigo final precisa de uma seção "Uso de Inteligência Artificial Generativa" no início, com os prompts iniciais em apêndice ou nota de rodapé. Veja `IA-declaracao.md`: resumo do guia, como o trabalho do EC334E fez, texto proposto em PT e EN e as pendências.
+
 ## Decisões já tomadas
 
 - Escopo: só a bancada de quatro CYDs. Sem alegações sobre carro real ou smartphone.
