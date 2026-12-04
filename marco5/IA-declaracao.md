@@ -42,11 +42,11 @@ O uso de IA aqui foi mais amplo, e isso tem de aparecer:
 
 Onde pôr: logo depois do resumo, em bloco curto, como no EC334E. Mais **uma frase na Metodologia** apontando para ele e para o apêndice. Mais **um apêndice** "Prompts iniciais".
 
-## Pendências para fechar essa parte
+## Estado das pendências (atualizado em 2026-12-03)
 
-1. **Conferir o texto** com o Ricardo (e com o Johny, se ele também usou IA nos slides ou nas notas do apresentador). Eu não sei se ele usou, então a declaração só vale para quem o Ricardo confirmar.
-2. **Prompts iniciais** em apêndice ou nota de rodapé (o guia pede ao menos os iniciais). Os registros das sessões do Claude Code existem na máquina do Ricardo e podem ser consultados para escolher os pedidos iniciais mais representativos: firmware, análise estatística, redação do artigo. Decidir quantos e quais.
-3. **Conferir as referências em fonte primária.** É a pendência mais séria, porque é exatamente o que o guia alerta. Ainda sem verificação: IEEE 802.15.4z, texto do CCC Digital Key 3.0, entradas de Suresh et al., e os DOIs.
-4. Conferir que nenhum dado sensível foi colocado na ferramenta. A chave pré-compartilhada da bancada não tem valor externo e está no repositório público; os dados de contato do Ricardo não aparecem nos artigos.
-5. Declarar também nos **slides** e no **vídeo** (uma linha no slide final e uma frase na fala).
-6. Citar o Turnitin? O guia menciona a ferramenta da UNIFEI para verificar originalidade. Vale o professor confirmar se pede.
+1. **Autoria do uso:** o Ricardo confirmou que o Johny também usou Claude. A declaração vale para os dois autores.
+2. **Prompts iniciais:** decisão dos autores de **não incluir** agora. O professor não pediu a declaração (ela é voluntária) e o guia só recomenda os prompts quando o uso é significativo. Se o professor pedir, os registros das sessões do Claude Code na máquina do Ricardo permitem montar o apêndice.
+3. **Referências:** conferidas em fonte primária e corrigidas. Veja `REFERENCIAS-verificacao.md`. Ficou só a releitura dos artigos pelos autores, para as afirmações sobre b2, b5 a b8, b10 e b22 a b26.
+4. Nenhum dado sensível foi colocado na ferramenta: a chave pré-compartilhada da bancada não tem valor externo.
+5. Falta declarar nos **slides** e no **vídeo** (uma linha no slide final e uma frase na fala).
+6. O Turnitin é a ferramenta da UNIFEI para originalidade; só vale citar se o professor pedir.

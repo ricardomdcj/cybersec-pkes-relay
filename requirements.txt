@@ -1,0 +1,16 @@
+# Python dependencies for the host-side tools in tools/.
+# Tested with Python 3.14.3 on Windows 10. Install with:
+#     python -m pip install -r requirements.txt
+#
+# Everything else the tools import (argparse, csv, json, statistics, pathlib, ...)
+# is in the standard library. The statistics (Mann-Whitney, Cliff's delta, cluster
+# bootstrap, Holm, Wilson) are implemented in tools/ without numpy or scipy.
+
+# Serial port access for the bench capture (tools/capture_run.py, tools/campaign/*.py,
+# tools/serial_ota.py).
+pyserial>=3.5
+
+# Not listed on purpose (these come from other installs, see CLAUDE.md "Setup on a new machine"):
+#   esptool      - installed with ESP-IDF (v6.1 here). Only needed to flash the boards.
+#   LaTeX        - MiKTeX 25.12 (pdfTeX 4.23), for the papers. Not a pip package.
+#   poppler      - pdftoppm / pdftotext, optional, to check PDFs from the command line.

@@ -10,6 +10,47 @@ The project is written in **English** (code, comments, logs, documentation) for 
 
 Before writing any claim about results, read `LIMITATIONS.md`. It lists what the bench can and cannot show.
 
+## Setup on a new machine
+
+The work is done on Windows 10. The shell is PowerShell, with Git Bash also available. What to install:
+
+| Need | What was used | Notes |
+|---|---|---|
+| Git and GitHub CLI | Git 2.48, `gh` 2.101 | `gh auth login` once. The repo is public (MIT). Git prints CRLF warnings here; they are harmless. |
+| Python | 3.14.3 | `python -m pip install -r requirements.txt` (only `pyserial` is third-party; the analysis scripts use the standard library). |
+| Firmware toolchain | ESP-IDF **v6.1** (v5.4 also builds) | Only needed to rebuild or flash the boards. Activate with `. C:\Espressif\tools\Microsoft.v6.1.PowerShell_profile.ps1`. Full steps in the firmware section below. |
+| **LaTeX** | **MiKTeX 25.12, `pdflatex` (pdfTeX 4.23)** | Packages install on demand (MiKTeX prompts or auto-installs): `tikz`, `booktabs`, `cite`, `babel`, `etoolbox`, `placeins`, `amsmath`. No BibTeX or biber: the references are an inline `thebibliography`. |
+| IEEE Access class | `marco5/artigo-base/template/` | `ieeeaccess.cls`, `IEEEtran.cls`, `Logo.png`, `notaglineLogo.png`, `bullet.png`, taken from the template the professor provided. The logo file names are case-sensitive on Overleaf and Linux. |
+| PDF checks (optional) | poppler (`pdftoppm`, `pdftotext`) | For rendering pages and extracting text. |
+
+The firmware does not need to be rebuilt to work on the paper. For Marco 5 only LaTeX, Python and Git are needed.
+
+### Compiling the papers
+
+The article sources are `paper/pt/paper-pt.tex`, `paper/en/paper-en.tex` (they read `paper/figures/*.tex`) and `marco5/artigo-base/marco4-pkes.tex` (reads its own `figures/`). They all use `\documentclass{ieeeaccess}`, so the class files must be visible to LaTeX. Either point `TEXINPUTS` at the template folder:
+
+```
+$env:TEXINPUTS = "$PWD\marco5\artigo-base\template;"     # trailing ; keeps the default search path
+cd paper\pt
+pdflatex paper-pt.tex
+pdflatex paper-pt.tex          # run twice, for the cross-references
+```
+
+or copy the files from `marco5/artigo-base/template/` next to the `.tex`. Expected result, with no errors and no undefined references: `paper-pt` 9 pages, `paper-en` 8 pages, `marco4-pkes` 22 pages. The LaTeX `.aux`, `.log` and `.out` files under `paper/` and `marco5/` are build output and are gitignored. For Overleaf, upload the `.tex`, its `figures/` and the template files in one project.
+
+## Marco 5 (the submission stage)
+
+The course stage after Marco 4. Read these before working on it:
+- `marco5/PLANO.md`: dates, what is in the folder, and the pending items in order. The submission dates are 07/12/2026 (final article PDF and complementary material, on SIGAA) and 09/12/2026 (unlisted YouTube video of 20 to 25 minutes, plus the PPTX link).
+- `marco5/IA-declaracao.md`: the UNIFEI guide on generative AI, with a draft declaration in PT and EN. The authors confirmed that both of them used Claude. They decided not to include the prompts in an appendix unless the professor asks; the guide recommends it, but the professor did not require it.
+- `marco5/REFERENCIAS-verificacao.md`: all references checked against primary sources on 2026-12-03, with the corrections made.
+
+Working rules that came out of earlier stages:
+- The final article is built on the previous milestone's file (`marco5/artigo-base/marco4-pkes.tex`), never on a shortened copy. A 9-page rewrite was rejected once because Marco 3 had 18 pages.
+- Scope is the four-CYD bench only: no claims about a real car or a smartphone key.
+- The authors are Ricardo Magno do Carmo Júnior and Johny Francisco da Silva. Ricardo writes in Brazilian Portuguese with Claude; reply in Portuguese. The AI is never listed as an author.
+- Commit, push, PR and merge are authorised for this repo (work on a branch, open a PR, merge it).
+
 ## The roles — all CYD (ESP32-2432S028R)
 
 The system models a key, a car, and a man-in-the-middle. **Every role runs on a CYD
