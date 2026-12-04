@@ -33,7 +33,7 @@ O artigo desenvolvido no Overleaf do professor não precisa de ZIP, mas o Overle
 2. **Slides.** Atualizar o PPTX (data de entrega 07/12, 10 a 28 campanhas no slide 11, hashes). Entregar como link para PPTX no SIGAA.
 3. **Vídeo.** 20 a 25 min no YouTube (não listado): histórico do caso, ataque, documentos comprobatórios (artigos, CVEs), hipóteses e casos não testados, análise do grupo. O roteiro do seminário cobre cerca de 14 min; falta expandir.
 4. **Hashes SHA-256.** Regenerar e fixar no repositório (quebra de linha: CRLF no Windows gera diferença).
-5. **Referências.** Verificar IEEE 802.15.4z, o texto do CCC Digital Key 3.0 e as entradas de Suresh et al. Conferir DOIs.
+5. **Referências.** Conferidas e corrigidas em 03/12 (`REFERENCIAS-verificacao.md`). Resta os autores relerem os artigos citados para as afirmações sobre b2, b5 a b8, b10 e b22 a b26.
 6. **Repositório.** Seção de 0,52 m com M-19 em `data/runs/README.md` (pode estar faltando). Atualizar README.
 7. **Ainda em aberto.** O número de campanhas válidas (137) deve ser confirmado em `data/runs/INDEX.csv`. O Python 3.14 na tabela de ferramentas do artigo não foi verificado.
 
