@@ -1,0 +1,954 @@
+% A ieeeaccess.cls redefine a primitiva \year como macro (\year{...} define o
+% ano do rodape). O pgf/TikZ le \year para semear numeros aleatorios e quebra
+% com "Missing number". Guardamos a primitiva aqui e a emprestamos ao TikZ.
+\let\TeXyear\year
+\documentclass{ieeeaccess}
+
+% ---- Codificacao e idioma (PT-BR) ----
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+
+% ---- Pacotes ----
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{url}
+\let\IEEEyear\year\let\year\TeXyear
+\usepackage{tikz}
+\let\year\IEEEyear
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{placeins}
+\usepackage{etoolbox}
+% Celulas de tabela alinhadas a esquerda (justificar colunas estreitas abre buracos).
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+% Permite quebrar URLs longas tambem em hifens e sublinhados.
+\makeatletter\g@addto@macro{\UrlBreaks}{\do\-\do\_}\makeatother
+\extrafloats{100}
+
+% ---- Compatibilidade com a classe IEEE Access ----
+% O tikz carrega o xcolor, que conflita com a spot color (PANTONE) que a classe
+% usa em 'accessblue'/'greycolor'. Sem isto, t\'itulo, ABSTRACT, INDEX TERMS e
+% cabe\c{c}alhos de se\c{c}\~ao saem invis\'iveis. Redefinimos 'accessblue' como um
+% azul RGB (o modo "jtehm" da classe define valores CMYK que resultam em vermelho)
+% e 'greycolor' como cinza de processo.
+\definecolor{accessblue}{RGB}{0,86,155}
+\definecolor{greycolor}{RGB}{51,51,51}
+% A classe usa \xfigwd (definido s\'o pela macro \Figure) dentro do \@makecaption.
+% Com 0pt a legenda cai no ramo que quebra linhas; com \textwidth ela sai numa
+% linha s\'o e \'e cortada na borda da p\'agina.
+\makeatletter
+\gdef\xfigwd{0pt}
+% O rodap\'e da classe traz fixo "VOLUME 4, 2016", herdado do template e sem
+% sentido para este artigo. Removemos o texto das quatro ocorr\^encias (p\'aginas
+% pares e \'impares, p\'agina de t\'itulo e demais) e mantemos s\'o a numera\c{c}\~ao.
+% (o ramo usado da classe escreve o ano fixo, "2016"; o outro usa \theyear)
+\def\semvolume#1{\patchcmd{#1}{VOLUME\ \thevol, 2016}{}{}{%
+  \patchcmd{#1}{VOLUME\ \thevol, \theyear}{}{}{\errmessage{rodape: padrao nao encontrado}}}}
+\semvolume\ps@headings\semvolume\ps@headings
+\semvolume\ps@titlepage\semvolume\ps@titlepage
+\pagestyle{headings}
+\makeatother
+
+% Marcador de pend\^encia: tudo o que aparece em vermelho depende de dado que
+% s\'o os autores podem produzir (busca, firmware, medi\c{c}\~ao). Remover antes da
+% submiss\~ao final; para conferir, procure por \pendente no fonte.
+\newcommand{\pendente}[1]{\textcolor{red}{[PENDENTE: #1]}}
+
+\begin{document}
+\history{Marco 4 --- Validade dos resultados. Disciplina EC343E, 2026. Dados e c\'odigo: https://github.com/ricardomdcj/cybersec-pkes-relay.}
+\doi{}
+
+\title{Ataques de Retransmiss\~ao em Chaves Digitais BLE: Uma Valida\c{c}\~ao Experimental Motivada pelo PKES Relay Attack}
+
+\author{\uppercase{Ricardo Magno do Carmo J\'unior}\authorrefmark{1} E \uppercase{Johny Francisco da Silva}\authorrefmark{1}}
+\address[1]{Programa de P\'os-Gradua\c{c}\~ao em Engenharia El\'etrica (PPG-EEL), Universidade Federal de Itajub\'a (UNIFEI), Itajub\'a, MG, Brasil (e-mail: ricardomdcj@gmail.com; johnyfsilva@gmail.com)}
+\tfootnote{Trabalho desenvolvido para a disciplina EC343E --- Introdu\c{c}\~ao \`a Seguran\c{c}a Cibern\'etica, sob orienta\c{c}\~ao do Prof. Dr. Ot\'avio De Souza Martins Gomes, Universidade Federal de Itajub\'a (UNIFEI), 2026.}
+
+\markboth
+{do Carmo J\'unior e da Silva: Relay em Chaves Digitais BLE --- Valida\c{c}\~ao Experimental}
+{do Carmo J\'unior e da Silva: Relay em Chaves Digitais BLE --- Valida\c{c}\~ao Experimental}
+
+
+
+\begin{abstract}
+Sistemas de entrada e partida sem chave (\emph{Passive Keyless Entry and Start}, PKES) usam a proximidade f\'isica entre a chave e o ve\'iculo como fator de autentica\c{c}\~ao, inferindo-a a partir do alcance limitado do r\'adio em vez de medi-la diretamente. Essa suposi\c{c}\~ao de projeto \'e explorada pelo \emph{PKES Relay Attack}, ataque de retransmiss\~ao que estende artificialmente o canal de comunica\c{c}\~ao sem quebrar criptografia nem clonar a chave. O mesmo fen\^omeno ocorre em \emph{Bluetooth Low Energy} (BLE), canal adotado pelas chaves digitais modernas (\emph{phone-as-a-key}). Este trabalho valida experimentalmente esse fen\^omeno em uma bancada de baixo custo de quatro placas ESP32-2432S028R (CYD): um emulador de chave, um verificador que faz o papel do ve\'iculo e dois relays que retransmitem, no n\'ivel GATT, um desafio--resposta HMAC por um t\'unel ESP-NOW. Em 117 campanhas v\'alidas a 0,52, 0,99 e 2,24\,m, o relay acrescentou uma mediana de cerca de 280\,ms ao tempo de ida e volta honesto (intervalo de 95\,\% no n\'ivel de campanha de 263 a 297\,ms a 2,24\,m), e toda rodada retransmitida em \emph{unicast} foi respondida dentro do limite de 2\,s do verificador. Ao injetarmos um atraso no Relay~B, o relay deixou de autenticar acima de cerca de 1650\,ms, o que coincide com o limite de tempo menos o tempo de ida e volta retransmitido honesto (1641\,ms). Um limite de latência de 160\,ms, fixado antes de um conjunto de replica\c{c}\~ao, n\~ao rejeitou nenhuma rodada honesta em 500 e aceitou 2,6\,\% das retransmitidas; as distribui\c{c}\~oes se sobrep\~oem entre cerca de 107 e 150\,ms, de modo que nenhum limite \'unico as separa por completo. O \emph{overhead} n\~ao mostrou tend\^encia entre 0,52 e 2,24\,m, e o RSSI separou as configura\c{c}\~oes apenas pelo layout f\'isico. A an\'alise causal aponta como causa raiz um requisito de proximidade n\~ao verific\'avel no projeto, e separa o impacto comprovado em provas de conceito do impacto apenas potencial. O limite de tempo do verificador define o or\c{c}amento de lat\^encia do relay, e um limite sobre o tempo de ida e volta troca rejei\c{c}\~oes honestas por aceita\c{c}\~oes retransmitidas, sem remover o relay. Cada condi\c{c}\~ao tem dez campanhas, abaixo do piso de 30 do protocolo; isso \'e declarado como limita\c{c}\~ao.
+\end{abstract}
+
+\begin{keywords}
+Ataque de retransmiss\~ao, autentica\c{c}\~ao por proximidade, Bluetooth Low Energy, PKES, seguran\c{c}a automotiva, verifica\c{c}\~ao de dist\^ancia.
+\end{keywords}
+
+\titlepgskip=-15pt
+
+\maketitle
+
+\section{Introdu\c{c}\~ao}
+\label{sec:introducao}
+
+\PARstart{V}{e\'iculos} equipados com sistemas de entrada e partida sem chave (\emph{Passive Keyless Entry and Start}, PKES) destravam as portas e autorizam a partida do motor pela simples presen\c{c}a da chave nas proximidades, sem qualquer a\c{c}\~ao do condutor. A comodidade repousa sobre uma premissa de seguran\c{c}a impl\'icita: se a chave responde ao ve\'iculo, ela est\'a por perto. Reportagens recentes no Brasil descrevem furtos de ve\'iculos \emph{keyless} sem arrombamento, ainda sob investiga\c{c}\~ao e sem confirma\c{c}\~ao p\'ublica da t\'ecnica empregada~\cite{b15}; a viabilidade do relay como t\'ecnica, por\'em, est\'a demonstrada na literatura~\cite{b1,b3,b4}.
+
+O mecanismo do PKES cl\'assico envolve dois canais de r\'adio. Ao detectar o toque na ma\c{c}aneta, o ve\'iculo emite um sinal de baixa frequ\^encia (\emph{Low Frequency}, LF, em torno de 125\,kHz), cujo alcance \'e de poucos metros. A chave, despertada por esse sinal, responde em frequ\^encia ultra-alta (\emph{Ultra High Frequency}, UHF, 315 ou 433\,MHz), de alcance muito maior. O ve\'iculo conclui que, se a chave respondeu ao est\'imulo de curto alcance, ela est\'a fisicamente pr\'oxima, e ent\~ao destrava e permite a partida.
+
+O eixo argumentativo deste trabalho \'e que o sistema n\~ao mede dist\^ancia; ele a infere a partir do alcance do r\'adio. O \emph{PKES Relay Attack} explora exatamente essa infer\^encia. A mesma l\'ogica, proximidade inferida por alcance de r\'adio e n\~ao medida diretamente, est\'a presente nas chaves digitais modernas baseadas em \emph{Bluetooth Low Energy} (BLE, \emph{phone-as-a-key}), que substituem gradualmente o par LF/UHF em ve\'iculos recentes. \'E sobre esse portador que este trabalho conduz sua valida\c{c}\~ao experimental: reproduzir o relay sobre o canal LF/UHF exigiria r\'adio definido por software e uma bobina LF dedicada, fora dos recursos e do prazo desta disciplina. O PKES cl\'assico permanece, portanto, como motiva\c{c}\~ao, enquanto o experimento recai sobre BLE, onde o mesmo fen\^omeno pode ser testado com recursos de baixo custo.
+
+Este documento consolida as etapas da disciplina: a proposta e a delimita\c{c}\~ao de escopo (Se\c{c}\~oes~\ref{sec:ataque}--\ref{sec:escopo}), a revis\~ao da literatura e a lacuna (Se\c{c}\~ao~\ref{sec:literatura}), o modelo de amea\c{c}a, a metodologia e o protocolo de evid\^encias (Se\c{c}\~oes~\ref{sec:ameaca}--\ref{sec:metodologia}), a an\'alise causal, de impacto e de risco, com compara\c{c}\~ao com outros casos (Se\c{c}\~ao~\ref{sec:causal}), os resultados experimentais, a discuss\~ao das mitiga\c{c}\~oes frente aos dados e as amea\c{c}as \`a validade (Se\c{c}\~oes~\ref{sec:results}--\ref{sec:threats}) e, por fim, a viabilidade, o cronograma e a contribui\c{c}\~ao (Se\c{c}\~oes~\ref{sec:viabilidade}--\ref{sec:contribuicao}), com a conclus\~ao na Se\c{c}\~ao~\ref{sec:conclusion}.
+
+\section{Ataque Analisado}
+\label{sec:ataque}
+
+O ataque analisado \'e o \emph{PKES Relay Attack}, um ataque de retransmiss\~ao (\emph{relay}) contra sistemas de autentica\c{c}\~ao por proximidade. Descreve-se primeiro seu mecanismo cl\'assico sobre o par LF/UHF, para situar o princ\'ipio geral; em seguida, sua manifesta\c{c}\~ao sobre o portador efetivamente testado, BLE.
+
+\textbf{Mecanismo cl\'assico (LF/UHF, contexto e motiva\c{c}\~ao).} No PKES cl\'assico, dois atacantes operam de forma coordenada, como ilustra a Fig.~\ref{fig:relay_classico}: um posiciona-se junto ao ve\'iculo e captura o sinal de ativa\c{c}\~ao de curto alcance (LF, $\approx$125\,kHz); o outro posiciona-se junto \`a chave leg\'itima, tipicamente no interior de uma resid\^encia, e reemite localmente esse sinal. A chave responde como se o ve\'iculo estivesse ao seu lado, e sua resposta, de maior alcance (UHF, 315/433\,MHz), atinge o ve\'iculo. O sistema destrava e autoriza a partida.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=17mm and 17mm,
+  box/.style={draw, rounded corners, align=center, font=\footnotesize, minimum height=11mm, minimum width=22mm, fill=gray!8},
+  lbl/.style={font=\scriptsize, align=center},
+  >=Latex
+]
+\node[box] (veiculo) {Ve\'iculo\\PKES};
+\node[box, right=of veiculo] (ataqueB) {Atacante B\\(junto ao carro)};
+\node[box, right=of ataqueB] (ataqueA) {Atacante A\\(junto \`a chave)};
+\node[box, right=of ataqueA] (chave) {Chave\\leg\'itima};
+
+\draw[->] (veiculo) -- (ataqueB) node[midway, below=1mm, lbl]{sinal LF\\$\approx$125\,kHz};
+\draw[->] (ataqueB) -- (ataqueA) node[midway, below=1mm, lbl]{retransmiss\~ao\\(r\'adio ou cabo)};
+\draw[->] (ataqueA) -- (chave) node[midway, below=1mm, lbl]{LF reemitido\\localmente};
+\draw[->] (chave.north) to[out=110,in=70] node[midway, above=1mm, lbl]{resposta UHF 315/433\,MHz\\(alcance nativo, chega ao ve\'iculo)} (veiculo.north);
+\end{tikzpicture}
+\caption{Esquema do PKES Relay Attack cl\'assico. Dois atacantes estendem o canal de curto alcance: o sinal LF de ativa\c{c}\~ao, que s\'o alcan\c{c}aria alguns metros, \'e capturado junto ao ve\'iculo (Atacante B) e reemitido junto \`a chave (Atacante A); a resposta UHF, de alcance nativo maior, retorna diretamente ao ve\'iculo. A nomenclatura A/B \'e a mesma dos n\'os de relay da bancada BLE (Fig.~\ref{fig:arquitetura_ble}).}
+\label{fig:relay_classico}
+\end{figure*}
+
+A caracter\'istica que define o ataque, em qualquer portador, \'e n\~ao depender de falha criptogr\'afica. O relay n\~ao altera o conte\'udo das mensagens nem precisa conhecer o segredo: apenas as transporta em tempo real, dentro da janela temporal do protocolo. A autentica\c{c}\~ao da chave permanece \'integra; o que se falsifica \'e a dist\^ancia. Por isso o ataque distingue-se do \emph{replay}, no qual uma mensagem \'e gravada e reenviada posteriormente: o relay atua ao vivo e ataca a verifica\c{c}\~ao de proximidade, n\~ao o segredo criptogr\'afico.
+
+\textbf{Manifesta\c{c}\~ao em BLE (portador efetivamente testado).} Em chaves digitais \emph{phone-as-a-key}, o ve\'iculo verifica a chave por uma troca de mensagens sobre o \emph{Generic Attribute Profile} (GATT), a camada do BLE que organiza os dados em servi\c{c}os e caracter\'isticas lidas, escritas ou notificadas sobre o protocolo de atributos (ATT). Na bancada deste trabalho, dois m\'odulos ESP32 fazem o papel dos atacantes da Fig.~\ref{fig:relay_classico}: o \emph{Relay A}, junto ao emulador de chave, e o \emph{Relay B}, junto ao verificador que emula o ve\'iculo. Cada n\'o mant\'em sua pr\'opria conex\~ao BLE com a ponta vizinha e encaminha ao outro n\'o, pelo enlace entre eles, os valores GATT trocados (Se\c{c}\~ao~\ref{sec:ameaca}). A diferen\c{c}a em rela\c{c}\~ao ao mecanismo cl\'assico est\'a no portador e nas grandezas mensur\'aveis: em vez do alcance bin\'ario observado por Francillon \emph{et al.}~\cite{b1}, a bancada mede lat\^encia introduzida, dist\^ancia e decis\~ao de autentica\c{c}\~ao de forma controlada, incluindo uma condi\c{c}\~ao sem relay como refer\^encia (Se\c{c}\~ao~\ref{sec:metodologia}).
+
+\section{Problema T\'ecnico-Cient\'ifico}
+\label{sec:problema}
+
+O problema t\'ecnico-cient\'ifico geral reside no uso da proximidade f\'isica como fator de autentica\c{c}\~ao quando o sistema n\~ao disp\~oe de um meio confi\'avel de medi-la. Isso \'e particularmente vis\'ivel no PKES cl\'assico, cujo canal LF tem alcance de poucos metros: o ve\'iculo infere proximidade a partir desse alcance limitado, e n\~ao de uma medi\c{c}\~ao direta de dist\^ancia. A mesma l\'ogica est\'a presente nas chaves digitais BLE, que constituem o objeto efetivamente testado neste trabalho.
+
+Reproduzir o relay sobre o canal LF/UHF exigiria r\'adio definido por software e uma bobina LF dedicada, recursos fora do escopo e do prazo da disciplina. A plataforma ESP32, por outro lado, opera nativamente em BLE, canal j\'a adotado por sistemas de chave digital em produ\c{c}\~ao e com precedente metodol\'ogico publicado~\cite{b3,b4}. O problema investigado \'e, portanto: em que condi\c{c}\~oes de lat\^encia introduzida e dist\^ancia um relay em BLE preserva a autentica\c{c}\~ao de uma chave digital, e em que medida limites temporais de protocolo e mecanismos de \emph{ranging} detectam ou impedem essa retransmiss\~ao? O PKES cl\'assico permanece como motiva\c{c}\~ao, sem qualquer alega\c{c}\~ao experimental.
+
+A pergunta de pesquisa que orienta o trabalho \'e:
+
+\begin{quote}
+\emph{Em que condi\c{c}\~oes de lat\^encia e dist\^ancia um relay BLE baseado em dois m\'odulos ESP32 mant\'em a autentica\c{c}\~ao de uma chave digital, e em que medida limites temporais e mecanismos de \emph{ranging} reduzem sua taxa de sucesso?}
+\end{quote}
+
+O contraste entre medir e inferir dist\^ancia, presente tanto no PKES cl\'assico quanto nas chaves digitais BLE, \'e o que confere ao problema o car\'ater de quest\~ao cient\'ifica, e n\~ao de falha pontual de implementa\c{c}\~ao.
+
+\section{Relev\^ancia Acad\^emica}
+\label{sec:relevancia}
+
+A relev\^ancia da an\'alise apoia-se em quatro argumentos.
+
+Primeiro, a autentica\c{c}\~ao por proximidade inferida, e n\~ao medida, \'e uma suposi\c{c}\~ao de projeto compartilhada pelo PKES cl\'assico e pelas chaves digitais BLE, o que torna o caso interessante para sistemas ciberf\'isicos de controle de acesso em geral.
+
+Segundo, o portador testado, BLE \emph{phone-as-a-key}, est\'a em expans\~ao na ind\'ustria automotiva, sustentado por um padr\~ao dedicado (\emph{Car Connectivity Consortium Digital Key}~\cite{b9}) e j\'a demonstrado como vulner\'avel a relay em produtos comerciais~\cite{b3,b4}. A relev\^ancia n\~ao depende, portanto, de uma analogia com o PKES cl\'assico.
+
+Terceiro, o ataque n\~ao explora um defeito de c\'odigo, mas uma suposi\c{c}\~ao de projeto (a de que alcance de r\'adio equivale a proximidade), o que amplia o interesse do caso para al\'em do dom\'inio automotivo.
+
+Quarto, o problema permanece aberto: o artigo que descreveu o ataque de forma sistem\'atica data de 2011~\cite{b1}, e demonstra\c{c}\~oes recentes mostram que a t\'ecnica continua eficaz contra chaves digitais BLE~\cite{b3,b4}. Um problema que resiste por mais de uma d\'ecada indica uma dificuldade estrutural que merece caracteriza\c{c}\~ao experimental, n\~ao apenas mais uma demonstra\c{c}\~ao de viabilidade.
+
+\section{Unidade de An\'alise}
+\label{sec:unidade}
+
+A unidade de an\'alise \'e uma \'unica transa\c{c}\~ao de autentica\c{c}\~ao BLE (um desafio e sua resposta) entre um emulador de chave digital e um verificador que emula o ve\'iculo, observada sob diferentes condi\c{c}\~oes de comunica\c{c}\~ao e de retransmiss\~ao, incluindo uma condi\c{c}\~ao de controle sem relay. O estudo n\~ao trata do ve\'iculo como um todo, de uma frota, do ecossistema automotivo conectado, nem do PKES cl\'assico em campo. As vari\'aveis de interesse s\~ao a lat\^encia introduzida pelo enlace do atacante, a dist\^ancia entre os n\'os e a intensidade do sinal recebido (RSSI).
+
+O RSSI \'e tratado como \textbf{vari\'avel observada auxiliar}, n\~ao como medida de dist\^ancia: \'e um indicador de intensidade sujeito a multipercurso, obstru\c{c}\~ao e varia\c{c}\~ao de antena. A dist\^ancia entre os dispositivos \'e registrada fisicamente, de forma independente do RSSI, para avaliar o quanto RSSI e RTT discriminam presen\c{c}a leg\'itima de retransmiss\~ao. Esse poder de discrimina\c{c}\~ao \'e contrastado com as t\'ecnicas de \emph{ranging} seguro da literatura, em especial o tempo de voo (\emph{time of flight}, ToF) e o \emph{distance bounding}, protocolo em que o verificador cronometra trocas r\'apidas de desafio e resposta para limitar superiormente a dist\^ancia do provador, de modo que um relay, por acrescentar atraso, s\'o pode aumentar a dist\^ancia estimada~\cite{b16}. Essa compara\c{c}\~ao \'e o objeto da RQ3 (Se\c{c}\~ao~\ref{sec:literatura}).
+
+\section{Evid\^encias Dispon\'iveis}
+\label{sec:evidencias}
+
+A base do trabalho combina literatura cient\'ifica, casos documentados, estudos de mitiga\c{c}\~ao e documenta\c{c}\~ao t\'ecnica, al\'em do experimento pr\'oprio descrito na Se\c{c}\~ao~\ref{sec:metodologia}. As evid\^encias dividem-se em dois grupos, conforme sua fun\c{c}\~ao.
+
+\textbf{Evid\^encia de motiva\c{c}\~ao (PKES cl\'assico, portador n\~ao testado).} Francillon, Danev e \v{C}apkun~\cite{b1} constituem o trabalho fundador: montaram relays de camada f\'isica, com e sem fio, e os testaram em dez modelos de oito fabricantes, abrindo e ligando os ve\'iculos com a chave leg\'itima a at\'e 50\,m sem linha de visada, bastando retransmitir o sentido carro$\rightarrow$chave. Essa evid\^encia demonstra a falha estrutural de projeto, mas foi obtida sobre o par LF/UHF, que este trabalho n\~ao reproduz. O estudo de sistematiza\c{c}\~ao (SoK) de Bianchi \emph{et al.}~\cite{b2} organiza ataques e defesas em sistemas RKE e PKES e serve de ponto de partida para o levantamento, sem produzir dados experimentais pr\'oprios.
+
+\textbf{Evid\^encia metodol\'ogica direta (BLE, portador testado).} Staat \emph{et al.}~\cite{b3} constru\'iram um relay anal\'ogico de camada f\'isica com componentes de r\'adio de prateleira e estações ligadas por cabo. Com ele, destravaram um Tesla Model~3 (2019) com o smartphone leg\'itimo a 69\,m e ligaram o motor a 67\,m, e destravaram uma fechadura Nuki Smart Lock~2.0 com o smartphone a cerca de 67\,m. Os autores observaram que o ve\'iculo aparenta decidir por limiares de intensidade de sinal e mediram um atraso de hardware do relay de cerca de 30\,ns, relevante contra o \emph{ranging} por fase (MCPR), que o relay tamb\'em conseguiu manipular. O \emph{advisory} de Khan~\cite{b4} descreve um relay que encaminha respostas na camada de enlace BLE contra um Tesla Model~3 (2020): o relay acrescentou cerca de 8\,ms ao tempo de ida e volta, o ataque permaneceu eficaz com at\'e 80\,ms de lat\^encia de ida e volta, e o iPhone leg\'itimo estava a cerca de 25\,m. Trata-se de documento t\'ecnico de ind\'ustria, n\~ao revisado por pares, sem repeti\c{c}\~oes controladas.
+
+Essa separa\c{c}\~ao deixa expl\'icito que a evid\^encia de motiva\c{c}\~ao sustenta a relev\^ancia do problema, enquanto a evid\^encia metodol\'ogica direta sustenta o desenho experimental; nenhuma das duas \'e usada fora de sua fun\c{c}\~ao.
+
+\section{Delimita\c{c}\~ao de Escopo}
+\label{sec:escopo}
+
+Ficam explicitamente fora do escopo o barramento CAN, as unidades de controle eletr\^onico (ECUs), os sistemas de \emph{infotainment}, os aplicativos automotivos, a telem\'atica e o \emph{ransomware} veicular. Embora componham a superf\'icie de ataque do ve\'iculo conectado~\cite{b13}, esses elementos n\~ao pertencem ao problema aqui recortado. O foco \'e exclusivamente o canal de comunica\c{c}\~ao entre a chave e o ve\'iculo e sua explora\c{c}\~ao por retransmiss\~ao. Mecanismos de furto que n\~ao usam relay aparecem apenas na compara\c{c}\~ao com outros casos (Se\c{c}\~ao~\ref{sec:causal}), como contraste, sem an\'alise pr\'opria.
+
+O artigo fixa-se em \emph{phone-as-a-key} sobre BLE com dois m\'odulos ESP32; o PKES cl\'assico \'e tratado apenas como motiva\c{c}\~ao. Tamb\'em ficam fora do escopo o UWB nativo (tratado apenas como refer\^encia de \emph{ranging} seguro), a engenharia reversa de protocolos propriet\'arios e qualquer ensaio contra produto real.
+
+N\~ao ser\~ao alvo do experimento nenhum ve\'iculo real nem dispositivo de terceiros: toda a valida\c{c}\~ao ocorre em bancada controlada, com equipamentos dos autores (Se\c{c}\~ao~\ref{sec:ameaca}).
+
+\section{Trabalhos Relacionados e Lacuna de Pesquisa}
+\label{sec:literatura}
+
+\subsection{Protocolo de busca}
+
+A busca segue um protocolo reprodut\'ivel, registrado para permitir repeti\c{c}\~ao independente.
+
+\textbf{Base e execu\c{c}\~ao.} A busca foi executada no OpenAlex, \'indice bibliogr\'afico aberto que agrega os registros de IEEE Xplore, ACM Digital Library, USENIX, Springer e demais editoras, por meio de sua API p\'ublica, com as \emph{strings} aplicadas a t\'itulo e resumo. A escolha de um \'indice aberto permite que qualquer leitor repita a consulta sem acesso institucional; o \emph{script}, os registros brutos e a planilha de triagem acompanham o reposit\'orio do trabalho. IEEE Xplore, ACM Digital Library e Scopus n\~ao foram consultados diretamente, o que se registra como limita\c{c}\~ao. A busca foi complementada por \emph{snowballing} a partir dos trabalhos inclu\'idos e do SoK de Bianchi \emph{et al.}~\cite{b2}, e por fontes setoriais oficiais (Bluetooth SIG, Car Connectivity Consortium e \emph{advisories} t\'ecnicos de laborat\'orios identific\'aveis).
+
+\textbf{\emph{Strings}.} S1, principal: \emph{(``BLE'' OR ``digital key'' OR ``phone as a key'') AND (relay OR relaying) AND (latency OR ranging OR ``distance bounding'')}. S2, complementar, para o contexto automotivo: \emph{(``relay attack'' OR ``distance bounding'') AND (PKES OR ``digital key'' OR BLE OR UWB) AND (vehicle OR automotive)}.
+
+\textbf{Data de corte.} 17/08/2026, aplicada como limite de data de publica\c{c}\~ao dos registros; a consulta foi executada em 08/11/2026. P\'aginas vivas e \emph{advisories} s\~ao arquivados na data de acesso.
+
+\textbf{Inclus\~ao.} Trabalho prim\'ario sobre relay contra controle de acesso por proximidade, ou sobre a seguran\c{c}a de mecanismos de \emph{ranging}, com avalia\c{c}\~ao experimental e aderente ao portador BLE; como contraste para a RQ3, entram tamb\'em estudos experimentais de \emph{ranging} seguro em UWB. Ingl\^es ou portugu\^es.
+
+\textbf{Exclus\~ao.} Duplicatas; portador LF/UHF ou sem rela\c{c}\~ao com BLE; aus\^encia de avalia\c{c}\~ao experimental de relay ou de \emph{ranging}; trabalho n\~ao prim\'ario (revis\~ao); objeto fora do dom\'inio de acesso por proximidade; dados insuficientes para extra\c{c}\~ao.
+
+\textbf{Sele\c{c}\~ao.} A \emph{string} S1 retornou 60 registros e a S2, 26 (86 no total); removidas 4 duplicatas, restaram 82. A triagem por t\'itulo excluiu 54 registros fora do dom\'inio, em sua maioria trabalhos sobre redes \emph{mesh} BLE e retransmiss\~ao em IoT, que usam ``relay'' em outro sentido. A triagem por resumo avaliou 28 registros e excluiu 20: 13 por portador LF/UHF ou sem rela\c{c}\~ao com BLE, 4 por aus\^encia de avalia\c{c}\~ao experimental de relay ou de \emph{ranging}, 2 por n\~ao serem prim\'arios e 1 por objeto fora do dom\'inio. Dos 8 eleg\'iveis, 1 foi exclu\'ido por dados insuficientes (resumo sem resultados e texto integral inacess\'ivel), e 7 foram inclu\'idos~\cite{b3,b10,b22,b23,b24,b25,b26}. O \emph{snowballing} acrescentou 6 trabalhos prim\'arios~\cite{b1,b4,b5,b6,b7,b8} e 2 documentos de contexto~\cite{b2,b9}. A justificativa de cada exclus\~ao est\'a na planilha de triagem; os casos amb\'iguos s\~ao revisados pelo segundo autor.
+
+\textbf{Qualidade.} Cada fonte \'e avaliada por autoridade (revis\~ao por pares, ve\'iculo), transpar\^encia do m\'etodo, disponibilidade de artefatos, validade dos resultados, ader\^encia ao recorte e limita\c{c}\~oes declaradas, resumidas em alta, m\'edia ou baixa na Tabela~\ref{tab:literatura}. Quando o texto integral n\~ao estava acess\'ivel aos autores, os dados foram extra\'idos do resumo, e a tabela o indica.
+
+\subsection{Matriz de literatura}
+
+A Tabela~\ref{tab:literatura} traz uma linha por estudo ou documento prim\'ario, com tecnologia e alvo, plataforma, \emph{baseline}, dist\^ancia, lat\^encia, resultado e mitiga\c{c}\~ao, limita\c{c}\~oes, v\'inculo com as RQs e qualidade. ``N/D'' indica valor n\~ao divulgado na fonte; ``(resumo)'' indica extra\c{c}\~ao feita apenas a partir do resumo.
+
+\begin{table*}[t]
+\caption{Matriz de revis\~ao de literatura}
+\label{tab:literatura}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{L{1.55cm}L{1.75cm}L{1.75cm}L{1.35cm}L{1.35cm}L{1.6cm}L{2.25cm}L{2.05cm}L{1.6cm}}
+\toprule
+\textbf{Trabalho} & \textbf{Tecnologia / alvo} & \textbf{Plataforma} & \textbf{Baseline sem relay} & \textbf{Dist\^ancia} & \textbf{Lat\^encia} & \textbf{Resultado / mitiga\c{c}\~ao} & \textbf{Limita\c{c}\~oes} & \textbf{RQ / qualidade} \\
+\midrule
+Francillon \emph{et al.}, 2011~\cite{b1} & PKES LF/UHF; 10 modelos, 8 fabricantes & Relays de camada f\'isica, com e sem fio; USRP com atraso ajust\'avel & Parcial: tempo de resposta da chave sem relay (dispers\~ao de 11 a 436\,$\mu$s) & At\'e 50\,m & Atraso m\'aximo aceito de 35\,$\mu$s a dezenas de ms, por modelo; relay sem fio $\approx$120\,ns por sentido (30\,m) & Abertura e partida; mostra que a dispers\~ao natural inviabiliza detectar o relay por tempo; prop\~oe \emph{distance bounding} & Portador LF/UHF; sem taxa de sucesso por condi\c{c}\~ao & Motiva\c{c}\~ao, RQ2 / Alta (NDSS) \\
+Bianchi \emph{et al.}, 2025~\cite{b2} & SoK RKE/PKES & N/A & N/A & N/A & N/A & Taxonomia de ataques e defesas & Sem dados pr\'oprios & Contexto / Alta (USENIX VehicleSec) \\
+Staat \emph{et al.}, 2022~\cite{b3} & BLE \emph{phone-as-a-key}: Tesla Model~3 (2019), Nuki~2.0; MCPR & Relay anal\'ogico, componentes de prateleira, esta\c{c}\~oes cabeadas & Parcial: dist\^ancias de destravamento sem relay; sem lat\^encia & 67--69\,m (carro); $\approx$67\,m (fechadura); MCPR a $\approx$90\,m & $\approx$30\,ns de atraso de hardware & Destravamento e partida; MCPR detecta relay simples, mas \'e manipul\'avel & Ensaios pontuais; sem lat\^encia como fator; sem repeti\c{c}\~oes & RQ1--RQ3 / Alta (ACM WiSec) \\
+Khan (NCC Group), 2022~\cite{b4} & BLE \emph{phone-as-a-key}: Tesla Model~3 (2020) & Relay de camada de enlace; hardware n\~ao detalhado & N\~ao & $\approx$25\,m & +8\,ms de RTT; eficaz at\'e 80\,ms & Acesso ao ve\'iculo; recomenda confirma\c{c}\~ao do usu\'ario e \emph{ranging} & Um produto; sem repeti\c{c}\~oes nem distribui\c{c}\~ao & RQ1, RQ2 / M\'edia (n\~ao revisado por pares) \\
+Singh, Leu \& \v{C}apkun, 2019~\cite{b5} & UWB: \emph{pulse reordering} & \emph{Testbed} UWB & N/A & N/A & N/A & Defesa resiste aos ataques testados & UWB, n\~ao BLE & RQ3 (contraste) / Alta (NDSS) \\
+Singh \emph{et al.}, 2021~\cite{b6} & UWB HRP 802.15.4z & \emph{Testbed} UWB & N/A & N/A & N/A & Ataques ao ToF do HRP & UWB, n\~ao BLE & RQ3 (contraste) / Alta (ACM WiSec) \\
+Leu \emph{et al.}, 2022~\cite{b7} & UWB HRP (\emph{Ghost Peak}) & \emph{Testbed} UWB & N/A & N/A & N/A & Redu\c{c}\~ao de dist\^ancia contra \emph{ranging} ``seguro'' & UWB, n\~ao BLE & RQ3 (contraste) / Alta (USENIX Sec.) \\
+Anliker \emph{et al.}, 2023~\cite{b8} & UWB: rel\'ogios & \emph{Testbed} UWB & N/A & N/A & N/A & Quebra de \emph{ranging} seguro via rel\'ogio & UWB, n\~ao BLE & RQ3 (contraste) / Alta (USENIX Sec.) \\
+CCC, 2022~\cite{b9} & Digital Key~3.0 (BLE + UWB) & Especifica\c{c}\~ao & N/A & N/A & N/A & Arquitetura com \emph{ranging} UWB & N\~ao \'e estudo emp\'irico & Padr\~ao de refer\^encia / M\'edia \\
+Suresh \emph{et al.}, 2025a~\cite{b10} & BLE + UWB + NFC; chave digital & Prot\'otipo pr\'oprio (ARM Cortex-M33); antenas projetadas em simula\c{c}\~ao & N\~ao & Raio de 1,6\,m para destravar & N/D & BLE s\'o autentica; UWB (TDoA, trilatera\c{c}\~ao) libera o destravamento & Prote\c{c}\~ao vem do UWB; nenhum ataque de relay executado contra o prot\'otipo \'e relatado & RQ3 / M\'edia (ETASR) \\
+Wang, Lounis \& Zulkernine, 2019~\cite{b22} & BLE; chave dedicada (CSKES) & Prot\'otipo pr\'oprio; tr\^es classificadores & Sim: uso normal $\times$ relay, em conjunto rotulado & N/D & RTT como atributo; valor N/D & RSSI, RTT, GPS e redes Wi-Fi combinados detectam o relay cl\'assico & Depende de GPS e Wi-Fi; detector, n\~ao caracteriza\c{c}\~ao do ataque & RQ3 / M\'edia (resumo) \\
+Revadigar, Javali \& Jha, 2020~\cite{b23} & BLE; chave digital no smartphone (ProxiCar) & Dispositivos Android de prateleira & N/D & N/D & N/D & RSSI do BLE para proximidade, atividade do usu\'ario e segundo fator & Apoia-se s\'o em RSSI; sem lat\^encia & RQ3 / M\'edia (resumo) \\
+Abidin \emph{et al.}, 2021~\cite{b24} & BLE: \emph{ranging} por fase com ToF (\emph{distance bounding} em banda estreita) & Chips NXP KW36 & N/A & Precis\~ao de 2,5\,cm, exatid\~ao de 30\,cm & ToF usado para detectar o atraso do ataque & Resiste a relay e a ataques de \emph{phase rollover} & Exige r\'adio com suporte a \emph{ranging}, ausente no ESP32 & RQ3 / Alta (TCHES; resumo) \\
+Xie \emph{et al.}, 2023~\cite{b25} & BLE \emph{Phone Key}: Tesla Model~3 & Engenharia reversa; app pr\'oprio em Android customizado & N\~ao & N/D & N/D & Ataque MitM, um relay aprimorado, abre e liga o ve\'iculo sem o dono perceber & Foco no protocolo, sem m\'etricas de tempo & RQ1 / Alta (NDSS; resumo) \\
+Suresh \emph{et al.}, 2025b~\cite{b26} & BLE \emph{Channel Sounding}: RSSI, fase e RTT & Chip ARM Cortex-M33 com pilha de \emph{Channel Sounding} & N/D & Exatid\~ao compar\'avel a LF/RF (valor N/D no resumo) & RTT medido; valor N/D & Correla\c{c}\~ao cruzada de RSSI, fase e RTT para \emph{ranging} & Relay n\~ao executado segundo o resumo & RQ3 / Alta (IEEE Access; resumo) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Lacuna demonstrada}
+
+No corpus selecionado at\'e a data de corte, a literatura demonstra a viabilidade do relay tanto em PKES cl\'assico~\cite{b1} quanto em BLE \emph{phone-as-a-key}~\cite{b3,b4,b25}, e prop\~oe detectores e mecanismos de \emph{ranging} para BLE~\cite{b22,b23,b24,b26} e UWB~\cite{b5,b6,b7,b8,b10}. A Tabela~\ref{tab:literatura} mostra, por\'em, que nenhum dos estudos BLE inclu\'idos compara, na mesma bancada, uma condi\c{c}\~ao sem relay com uma condi\c{c}\~ao com relay sob lat\^encia e dist\^ancia controladas, relatando a decis\~ao de autentica\c{c}\~ao com repeti\c{c}\~oes. Os trabalhos de detec\c{c}\~ao medem a acur\'acia do detector ou do \emph{ranging}, e n\~ao o efeito do relay sobre a decis\~ao de autentica\c{c}\~ao. A lacuna n\~ao \'e a exist\^encia do relay, conhecida desde 2011~\cite{b1}, mas a aus\^encia de uma caracteriza\c{c}\~ao controlada e reprodut\'ivel, com \emph{baseline}, no portador BLE.
+
+\textbf{Novidade frente aos estudos que j\'a reproduzem o relay.} Staat \emph{et al.}~\cite{b3} medem alcance e o atraso de hardware de um relay anal\'ogico, em ensaios pontuais e sem lat\^encia como vari\'avel. Khan~\cite{b4} relata um valor de lat\^encia adicionada e um limite observado de efic\'acia, num \'unico produto e sem distribui\c{c}\~ao nem repeti\c{c}\~oes. Xie \emph{et al.}~\cite{b25} demonstram um relay aprimorado contra o \emph{Phone Key} sem medir tempo. A caracteriza\c{c}\~ao temporal mais pr\'oxima do que se prop\~oe aqui \'e a de Francillon \emph{et al.}~\cite{b1}, que mediram, modelo a modelo, o atraso m\'aximo aceito e a dispers\~ao do tempo de resposta da chave, mas no PKES cl\'assico; o corpus n\~ao cont\'em equivalente para BLE. O que este trabalho acrescenta \'e essa caracteriza\c{c}\~ao no portador BLE: a distribui\c{c}\~ao do \emph{overhead} contra um \emph{baseline}, a taxa de sucesso por c\'elula de dist\^ancia e limite temporal, e o registro reprodut\'ivel dessas condi\c{c}\~oes. A novidade \'e, portanto, metodol\'ogica e quantitativa, e n\~ao a demonstra\c{c}\~ao do ataque.
+
+\subsection{Perguntas de pesquisa}
+
+\begin{itemize}
+\item \textbf{RQ1} --- Qual sobrecarga temporal e qual taxa de sucesso o relay BLE introduz em rela\c{c}\~ao ao \emph{baseline} sem relay?
+\item \textbf{RQ2} --- Em quais dist\^ancias, PHYs e limites temporais o relay deixa de autenticar? (Na bancada, o PHY fica fixo em 1M, porque o verificador \'e BLE~4.2; a dimens\~ao PHY \'e declarada como limita\c{c}\~ao, Se\c{c}\~ao~\ref{sec:metodologia}.)
+\item \textbf{RQ3} --- Quais sinais dispon\'iveis na plataforma (RTT e RSSI) discriminam melhor presen\c{c}a leg\'itima e relay, sem tratar RSSI como dist\^ancia real? (A plataforma ESP32/BLE n\~ao prov\^e \emph{ranging} por tempo de voo; ToF e \emph{distance bounding} entram como refer\^encia comparativa da literatura, n\~ao como bra\c{c}o experimental.)
+\end{itemize}
+
+\subsection{Hip\'oteses concorrentes}
+
+Cada hip\'otese \'e acompanhada da evid\^encia que a sustentaria e da que a enfraqueceria:
+\begin{itemize}
+\item \textbf{H1} (RQ1, RQ3) --- A lat\^encia adicional \'e o principal discriminante do relay. Sustentada se a distribui\c{c}\~ao do RTT com relay se separar da distribui\c{c}\~ao do \emph{baseline} com tamanho de efeito grande; enfraquecida se a varia\c{c}\~ao do RTT sem relay, causada pelo agendamento do intervalo de conex\~ao BLE, for compar\'avel ao \emph{overhead} do relay.
+\item \textbf{H2} (RQ2) --- A falha de autentica\c{c}\~ao decorre mais da implementa\c{c}\~ao e do \emph{timeout} do que da dist\^ancia f\'isica. Sustentada se a taxa de sucesso variar com o limite temporal do verificador e pouco com a dist\^ancia; enfraquecida se a taxa cair com a dist\^ancia mesmo com limite temporal folgado, acompanhada de aumento de perda de pacotes.
+\item \textbf{H3} (RQ3) --- O RSSI n\~ao acrescenta poder discriminante est\'avel depois de controlar ambiente e pot\^encia. Sustentada se, com pot\^encia de transmiss\~ao fixa, o RSSI medido pelo verificador depender da posi\c{c}\~ao do Relay~B e n\~ao da posi\c{c}\~ao da chave; enfraquecida se o RSSI separar as condi\c{c}\~oes de forma consistente entre campanhas.
+\end{itemize}
+
+\FloatBarrier
+
+\section{Modelo de Amea\c{c}a}
+\label{sec:ameaca}
+
+O modelo de amea\c{c}a delimita as capacidades assumidas para os dois n\'os de retransmiss\~ao e as fronteiras \'eticas do experimento.
+
+\textbf{Posicionamento.} O Relay~A (ESP32) posiciona-se junto ao emulador de chave e atua como \emph{central} BLE perante ela, isto \'e, faz-se passar pelo ve\'iculo. O Relay~B (ESP32) posiciona-se junto ao verificador e atua como \emph{peripheral} perante ele, isto \'e, faz-se passar pela chave. Os dois n\'os se comunicam por ESP-NOW, protocolo sem conex\~ao da Espressif que dispensa associa\c{c}\~ao Wi-Fi e reduz a lat\^encia do t\'unel. A dist\^ancia entre os n\'os e a dist\^ancia de cada n\'o \`a ponta vizinha s\~ao vari\'aveis controladas (Se\c{c}\~ao~\ref{sec:metodologia}).
+
+\textbf{Capacidades assumidas.} O relay da bancada opera no n\'ivel GATT/ATT: cada n\'o encerra uma conex\~ao BLE pr\'opria e encaminha os valores das caracter\'isticas (o desafio em um sentido, a resposta no outro). O relay l\^e esses valores, pois precisa deles para reescrev\^e-los do outro lado, mas n\~ao os altera, n\~ao conhece o segredo e n\~ao consegue forjar uma resposta. N\~ao se assume capacidade de quebrar criptografia, clonar credenciais ou reproduzir mensagens antigas (\emph{replay}); o desafio \'e um \emph{nonce} novo a cada transa\c{c}\~ao, o que tornaria o \emph{replay} ineficaz.
+
+\textbf{Limita\c{c}\~ao declarada.} Um relay no n\'ivel GATT n\~ao atravessa uma conex\~ao com criptografia de enlace (pareamento e \emph{bonding}), pois cada n\'o teria de parear com a ponta vizinha. Por isso a bancada autentica na camada de aplica\c{c}\~ao (desafio--resposta com HMAC, Se\c{c}\~ao~\ref{sec:metodologia}), sem criptografia de enlace. O relay de Khan~\cite{b4}, que encaminha respostas na camada de enlace, e sistemas conformes ao CCC Digital Key~\cite{b9} n\~ao t\^em essa restri\c{c}\~ao; os resultados da bancada n\~ao se estendem a eles sem ressalva.
+
+\textbf{Medi\c{c}\~ao de tempo.} O RTT de cada transa\c{c}\~ao \'e medido por um \'unico rel\'ogio, o do verificador (\texttt{esp\_timer}, resolu\c{c}\~ao de 1\,$\mu$s), entre a escrita do desafio e a chegada da notifica\c{c}\~ao de resposta; essa medida dispensa sincroniza\c{c}\~ao entre dispositivos. A sincroniza\c{c}\~ao de rel\'ogios s\'o \'e necess\'aria para decompor o \emph{overhead} por trecho (enlace BLE, t\'unel ESP-NOW, processamento), e nesse caso a deriva medida \'e registrada como incerteza.
+
+\textbf{Limites \'eticos e de escopo.} Nenhum ve\'iculo real, dispositivo de terceiros ou credencial de produ\c{c}\~ao \'e alvo do experimento. Todo o ensaio ocorre em bancada fechada, com emuladores constru\'idos pelos pr\'oprios autores e um segredo de bancada sem valor fora dela. Define-se como regra de parada a interrup\c{c}\~ao imediata de qualquer ensaio caso se identifique risco de interfer\^encia com dispositivos de terceiros na faixa de 2,4\,GHz. A delimita\c{c}\~ao de ativos e fronteiras de confian\c{c}a segue a orienta\c{c}\~ao da norma ISO/SAE 21434~\cite{b14}.
+
+\section{Metodologia, Arquitetura e Protocolo de Evid\^encias}
+\label{sec:metodologia}
+
+\subsection{Desenho experimental}
+
+O desenho \'e um experimento controlado fatorial em bancada RF, seguindo a orienta\c{c}\~ao de estudo de caso com objeto observ\'avel e delimitado~\cite{b12}. Os fatores s\~ao: (i) condi\c{c}\~ao, sem relay (\emph{baseline}) ou com relay; (ii) dist\^ancia carro--chave, em tr\^es layouts (0,52, 0,99 e 2,24\,m), estimada pelo operador; e (iii) limite temporal do verificador, avaliado de duas formas: um limite fixo $T$ aplicado \`as rodadas j\'a registradas e a inje\c{c}\~ao de um atraso de 0 a 2,2\,s no Relay~B. A ordem das campanhas alternou entre \emph{baseline} e relay; n\~ao foi randomizada (Se\c{c}\~ao~\ref{sec:desvios}).
+
+\textbf{PHY fixo em 1M.} O verificador \'e um ESP32 cl\'assico, com BLE~4.2, que s\'o opera no PHY de 1\,Mbit/s. Como o \emph{baseline} e o trecho Relay~B--verificador passam por ele, variar o PHY apenas no trecho chave--Relay~A tornaria as condi\c{c}\~oes com e sem relay incompar\'aveis. O PHY fica, portanto, fixo em 1M em toda a bancada, e os PHYs 2M e \emph{Coded} do BLE~5.0 n\~ao s\~ao avaliados; a parte da RQ2 sobre PHY \'e respondida apenas como limita\c{c}\~ao.
+
+\textbf{Tamanho amostral e tratamento estat\'istico.} A unidade de infer\^encia \'e a campanha de 50 rodadas, e n\~ao a rodada: as rodadas de uma campanha compartilham uma fase da grade de conex\~ao BLE, de modo que valores-$p$ em n\'ivel de rodada seriam pseudorreplicados. O n\'umero de campanhas por grupo segue
+\begin{equation}
+n = \frac{2\,(z_{1-\alpha/2}+z_{1-\beta})^2\,\sigma^2}{\Delta^2},
+\end{equation}
+com $\alpha=0{,}05$, poder de 0,80, $\sigma$ o desvio-padr\~ao entre campanhas das medianas e $\Delta=25$\,ms, metade do intervalo de conex\~ao BLE. As medianas de campanha s\~ao comparadas pelo teste de Mann--Whitney (exato nos conjuntos pequenos, aproximado pela normal nos demais), com o delta de Cliff $=2\,\mathrm{AUC}-1$ como tamanho de efeito; os intervalos v\^em de um \emph{bootstrap} por cluster que reamostra campanhas dentro de cada condi\c{c}\~ao (2000 reamostragens, semente 20261119); as propor\c{c}\~oes t\^em intervalos de Wilson; e as compara\c{c}\~oes s\~ao corrigidas pelo m\'etodo de Holm. A regress\~ao log\'istica e o modelo misto previstos no protocolo n\~ao foram ajustados; o teste por campanha e o \emph{bootstrap} por cluster s\~ao as aproxima\c{c}\~oes usadas (Se\c{c}\~ao~\ref{sec:desvios}). Os valores no n\'ivel de rodada s\~ao apenas descritivos.
+\begin{equation}
+n = \frac{2\,(z_{1-\alpha/2}+z_{1-\beta})^2\,\sigma^2}{\Delta^2},
+\end{equation}
+adotando-se $\Delta$ igual \`a metade do intervalo de conex\~ao BLE configurado, que \'e a granularidade natural do RTT. Para a taxa de sucesso, n \'e dimensionado para que a meia-largura do intervalo de Wilson a 95\% n\~ao exceda 0,10, o que exige cerca de 96 ensaios por c\'elula no pior caso ($p=0{,}5$). O RTT \'e resumido por mediana e percentis, com intervalos de confian\c{c}a por \emph{bootstrap} (10\,000 reamostragens, semente registrada), j\'a que se espera distribui\c{c}\~ao assim\'etrica, quantizada pelo intervalo de conex\~ao. A compara\c{c}\~ao com e sem relay usa o teste de Mann--Whitney com o delta de Cliff como tamanho de efeito. O efeito conjunto de dist\^ancia e $T_{\max}$ \'e estimado por regress\~ao log\'istica para a decis\~ao de autentica\c{c}\~ao, com intera\c{c}\~oes, e as compara\c{c}\~oes m\'ultiplas s\~ao corrigidas pelo m\'etodo de Holm.
+
+\subsection{Protocolo de autentica\c{c}\~ao da bancada}
+
+O emulador de chave \'e uma placa CYD que atua como \emph{peripheral} e servidor GATT; o verificador \'e outra placa CYD que atua como \emph{central}. (O aplicativo Android que originalmente fazia o papel da chave foi mantido como artefato hist\'orico e n\~ao foi usado nas medi\c{c}\~oes.) O contrato GATT \'e fixo e versionado junto ao c\'odigo: um servi\c{c}o propriet\'ario da bancada (UUID \url{8f2a0001-1b2c-4e6a-9f3d-2a7c1e5b0a10}) com duas caracter\'isticas, \texttt{CHALLENGE} (escrita, verificador$\rightarrow$chave) e \texttt{RESPONSE} (notifica\c{c}\~ao, chave$\rightarrow$verificador). Os estados de uma transa\c{c}\~ao s\~ao:
+\begin{enumerate}
+\item \emph{Varredura e conex\~ao}: o verificador procura o UUID do servi\c{c}o no an\'uncio e conecta;
+\item \emph{Descoberta}: localiza as duas caracter\'isticas e habilita notifica\c{c}\~oes em \texttt{RESPONSE};
+\item \emph{Desafio}: gera um \emph{nonce} aleat\'orio de 16 bytes, escreve-o em \texttt{CHALLENGE} e marca $t_0$;
+\item \emph{Resposta}: a chave calcula HMAC-SHA256 do \emph{nonce} com um segredo pr\'e-compartilhado de bancada, trunca em 16 bytes e notifica; o verificador marca $t_1$;
+\item \emph{Decis\~ao}: autentica se e somente se o HMAC confere e $\mathrm{RTT}=t_1-t_0 \le T_{\max}$; aus\^encia de resposta em at\'e $T_{\mathrm{timeout}}$ conta como falha, nunca como descarte.
+\end{enumerate}
+Na condi\c{c}\~ao com relay, os estados 3 e 4 atravessam o t\'unel: o Relay~B recebe a escrita do verificador e a encaminha por ESP-NOW ao Relay~A, que a escreve na chave; a notifica\c{c}\~ao percorre o caminho inverso. O segredo de bancada \'e fixo por decis\~ao de projeto, pois a confidencialidade da chave n\~ao faz parte da superf\'icie de ataque estudada.
+
+\subsection{Arquitetura da bancada}
+
+A Fig.~\ref{fig:arquitetura_ble} apresenta a arquitetura da bancada, com os ativos, os enlaces, a fronteira de confian\c{c}a e os pontos de registro e de decis\~ao.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=8mm and 15mm,
+  box/.style={draw, rounded corners, align=center, font=\footnotesize, minimum height=12mm, minimum width=25mm, fill=gray!8},
+  atk/.style={box, fill=red!8},
+  obs/.style={box, dashed, fill=white},
+  lbl/.style={font=\scriptsize, align=center},
+  boundary/.style={draw, dashed, inner sep=5mm},
+  >=Latex
+]
+\node[box] (chave) {Emulador de chave\\(CYD, firmware da chave,\\\emph{perif\'erico})};
+\node[atk, right=of chave] (relA) {Relay A\\(CYD, \emph{central})\\rel\'ogio, registro CSVA};
+\node[atk, right=28mm of relA] (relB) {Relay B\\(CYD, \emph{perif\'erico})\\rel\'ogio, registro CSVB};
+\node[box, right=of relB] (veic) {Verificador (ve\'iculo)\\(CYD, BLE 4.2,\\\emph{central})\\decis\~ao, $t_0$, $t_1$ no seu rel\'ogio};
+
+\draw[<->] (chave) -- (relA) node[midway, above=1mm, lbl]{BLE, RF 2,4\,GHz\\GATT};
+\draw[<->] (relA) -- (relB) node[midway, above=1mm, lbl]{ESP-NOW, RF 2,4\,GHz\\(dist\^ancia vari\'avel)};
+\draw[<->] (relB) -- (veic) node[midway, above=1mm, lbl]{BLE, RF 2,4\,GHz\\GATT};
+
+\node[boundary, fit=(relA)(relB), label={[font=\scriptsize]above:n\~ao confi\'avel: n\'os e enlace sob controle do atacante}] (fronteira) {};
+
+\draw[<->, dotted] (chave.south) to[out=-60,in=-120,looseness=0.6] node[pos=0.5, below=1mm, lbl]{\emph{baseline}: conex\~ao direta, sem relay} (veic.south);
+\end{tikzpicture}
+\caption{Arquitetura da bancada de valida\c{c}\~ao BLE. O Relay~A fica junto ao emulador de chave e o Relay~B junto ao verificador; os dois n\'os e o t\'unel ESP-NOW entre eles formam a regi\~ao n\~ao confi\'avel (tracejado). Todas as setas s\~ao bidirecionais: o desafio segue do verificador para a chave e a resposta volta pelo mesmo caminho. A decis\~ao de autentica\c{c}\~ao e as marcas de tempo $t_0$ e $t_1$ ficam no verificador. Na condi\c{c}\~ao \emph{baseline}, a chave conecta diretamente ao verificador (pontilhado). Os logs locais dos relays corroboram o log do verificador, sem participar da decis\~ao. Rel\'ogios: o \texttt{esp\_timer} de cada placa (resolu\c{c}\~ao de 1\,$\mu$s). Os tr\^es enlaces cont\'inuos s\~ao saltos de RF a 2,4\,GHz.}
+\label{fig:arquitetura_ble}
+\end{figure*}
+
+\subsection{Protocolo de coleta e preserva\c{c}\~ao}
+
+Cada campanha foi conduzida por \emph{scripts} versionados (\texttt{tools/campaign}), que abrem as consoles seriais, iniciam a campanha e registram todas as portas. O cabe\c{c}alho de execu\c{c}\~ao (\texttt{RUN\_META}) de cada placa registra o \emph{commit} do \emph{firmware}; o manifesto de cada campanha guarda o r\'otulo, a dist\^ancia e o \emph{commit}; e o arquivo \texttt{data/SHA256SUMS.txt} traz o SHA-256 de todos os arquivos de dados, verific\'avel com \texttt{sha256sum -c}. A evid\^encia prim\'aria de tempo \'e o log do verificador; os logs dos relays corroboram e decomp\~oem o \emph{overhead} por trecho. N\~ao se usa captura de pacotes: um ESP32 n\~ao acompanha o salto de canal de uma conex\~ao BLE em andamento, e a captura exigiria um \emph{sniffer} dedicado, fora dos recursos da bancada. Campanhas abortadas ou inv\'alidas ficam em \texttt{data/runs/\_invalid} com o motivo e n\~ao entram na amostra; as rodadas sem resposta contam como \texttt{TIMEOUT}. A ordem das campanhas alternou entre \emph{baseline} e relay, sem randomiza\c{c}\~ao, e nenhuma transmiss\~ao ocorreu fora da bancada.
+
+\subsection{M\'etricas}
+
+Taxa de autentica\c{c}\~ao (sucesso ou falha por ensaio, com intervalo de Wilson), RTT medido no verificador, \emph{overhead} do relay (diferen\c{c}a de RTT em rela\c{c}\~ao ao \emph{baseline} na mesma c\'elula), dist\^ancia estimada pelo operador, RSSI como observa\c{c}\~ao auxiliar (Se\c{c}\~ao~\ref{sec:unidade}), perda de pacotes, e falsos negativos do pr\'oprio \emph{baseline} (transa\c{c}\~oes leg\'itimas recusadas por $T_{\max}$), para que a mitiga\c{c}\~ao seja avaliada tamb\'em pela degrada\c{c}\~ao que imp\~oe ao uso leg\'itimo.
+
+\subsection{Matriz RQ--m\'etodo--evid\^encia--crit\'erio}
+
+A Tabela~\ref{tab:rq_metodo} associa a cada RQ suas vari\'aveis, m\'etodo, dados, m\'etrica e crit\'erio de resposta.
+
+\begin{table*}[t]
+\caption{Matriz RQ--m\'etodo--evid\^encia--crit\'erio}
+\label{tab:rq_metodo}
+\centering
+\footnotesize
+\begin{tabular}{L{0.7cm}L{2.9cm}L{3.6cm}L{3.6cm}L{4.4cm}}
+\toprule
+\textbf{RQ} & \textbf{Vari\'aveis} & \textbf{M\'etodo} & \textbf{Dados / m\'etrica} & \textbf{Crit\'erio de resposta} \\
+\midrule
+RQ1 & VI: condi\c{c}\~ao (sem/com relay). VD: RTT, decis\~ao. & Experimento fatorial; campanhas por c\'alculo de poder; ordem alternada. & Logs do verificador; RTT (mediana, IC \emph{bootstrap}), \emph{overhead}, taxa de sucesso (Wilson). & \emph{Overhead} estimado com IC 95\% e delta de Cliff; taxa de sucesso com relay comparada ao \emph{baseline}. \\
+RQ2 & VI: dist\^ancia, $T_{\max}$ (PHY fixo em 1M). VD: decis\~ao, perda de pacotes. & Idem RQ1, varrendo os n\'iveis de cada fator. & Taxa de sucesso por c\'elula; perda de pacotes. & Fronteira (dist\^ancia, $T_{\max}$) em que a taxa cai abaixo de 50\%, reprodut\'ivel entre campanhas; ponto de 50\,\% da varredura de atraso e compara\c{c}\~ao entre layouts separam efeito de tempo e de dist\^ancia (H2). \\
+RQ3 & Candidatos a discriminante: RTT, RSSI. & Idem RQ1; contraste com ToF e \emph{distance bounding} pela literatura~\cite{b5,b6,b16}. & RTT e RSSI por ensaio; dist\^ancia real medida. & \'Area sob a curva ROC de cada sinal, calculada sobre as medianas de campanha, com IC por \emph{bootstrap}; sinal \'util se o IC ficar acima de 0,5. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Ferramentas e vers\~oes}
+
+A Tabela~\ref{tab:ferramentas} lista as ferramentas da bancada. As vers\~oes de \emph{firmware} de cada campanha est\~ao no cabe\c{c}alho de execu\c{c}\~ao registrado nos logs.
+
+\begin{table}[h]
+\caption{Ferramentas e vers\~oes}
+\label{tab:ferramentas}
+\centering
+\footnotesize
+\begin{tabular}{L{2.0cm}L{2.0cm}L{2.8cm}}
+\toprule
+\textbf{Ferramenta} & \textbf{Vers\~ao} & \textbf{Uso} \\
+\midrule
+ESP32-2432S028R (CYD) & ESP32 cl\'assico; BLE 4.2; s\'o PHY 1M & Chave, verificador, Relay~A e Relay~B \\
+ESP-IDF + NimBLE & v6.1 & \emph{Firmware} dos quatro pap\'eis \\
+LVGL & 8.3 & Display de cada placa \\
+Python & 3.14 & An\'alise, intervalos de confian\c{c}a, testes \\
+Dist\^ancias & estimadas pelo operador & Layouts de 0,52, 0,99 e 2,24\,m \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Ativos, superf\'icie de ataque e fronteiras de confian\c{c}a}
+
+Os ativos cr\'iticos da bancada s\~ao: o emulador de chave (segredo de autentica\c{c}\~ao), o verificador (decis\~ao de autentica\c{c}\~ao e marcas de tempo) e os enlaces BLE entre eles. A superf\'icie de ataque analisada limita-se ao canal de comunica\c{c}\~ao BLE entre chave e verificador (Se\c{c}\~ao~\ref{sec:escopo}); a fronteira de confian\c{c}a relevante \'e o alcance nativo do r\'adio BLE, que o relay estende artificialmente. Os dois n\'os de relay e o t\'unel ESP-NOW est\~ao sob controle do atacante e s\~ao n\~ao confi\'aveis; o verificador permanece \'integro; a instrumenta\c{c}\~ao (logs e \emph{hashes}) \'e observadora passiva, fora do caminho de decis\~ao.
+
+\subsection{Plano de reprodutibilidade e amea\c{c}as \`a validade}
+
+O reposit\'orio \texttt{cybersec-pkes-relay} \'e p\'ublico no GitHub, sob a licen\c{c}a MIT (\url{https://github.com/ricardomdcj/cybersec-pkes-relay}). Ele cont\'em o \emph{firmware} da chave, do verificador e dos relays (um \'unico projeto, com o papel A ou B escolhido em tempo de compila\c{c}\~ao), os \emph{scripts} de campanha e de an\'alise, os logs brutos com seus manifestos, o arquivo de \emph{hashes}, os planos de teste registrados antes das campanhas de teste independente e de replica\c{c}\~ao, e o \texttt{README} com o procedimento. O aplicativo Android original foi mantido como artefato hist\'orico.
+
+As amea\c{c}as \`a validade est\~ao na Se\c{c}\~ao~\ref{sec:threats}, e a Tabela~\ref{tab:riscos_pesquisa} detalha os riscos da pesquisa e seu tratamento.
+
+\subsection{Execu\c{c}\~ao e desvios do protocolo}
+\label{sec:desvios}
+
+A campanha seguiu o desenho acima, com os desvios a seguir, todos tratados como limita\c{c}\~ao (Se\c{c}\~ao~\ref{sec:threats}). (i) \emph{Dist\^ancias}: 0,52, 0,99 e 2,24\,m (carro--chave), em vez do conjunto de 0,5 a 10\,m; foram estimadas pelo operador e n\~ao medidas com trena, e a separa\c{c}\~ao m\'axima entre relays, de cerca de 2\,m, n\~ao chegou \`a fronteira de falha. (ii) \emph{Ordem}: as campanhas alternaram entre \emph{baseline} e relay; n\~ao houve randomiza\c{c}\~ao. (iii) \emph{Repeti\c{c}\~oes}: oito a dez campanhas por lado em cada condi\c{c}\~ao com o \emph{firmware} final (500 rodadas por condi\c{c}\~ao com dez campanhas), abaixo do piso de 30 por c\'elula no n\'ivel de campanha; o c\'alculo de poder mostra o que faltaria. (iv) \emph{Estat\'istica}: unidade de infer\^encia na campanha, sem regress\~ao log\'istica nem modelo misto. (v) \emph{PHY}: apenas 1M. (vi) \emph{Hardware}: os quatro pap\'eis em placas CYD, sem o aplicativo Android. (vii) \emph{Ferramentas}: ESP-IDF v6.1, e n\~ao a v5.4 do plano. (viii) \emph{Evid\^encias}: \emph{hashes} de todos os arquivos de dados em \texttt{SHA256SUMS.txt}, e n\~ao por ensaio.
+
+\section{An\'alise Causal, Impactos e Riscos}
+\label{sec:causal}
+
+Esta se\c{c}\~ao responde \`as dez perguntas da Etapa~3 e separa, em todas as tabelas e figuras, o que \'e fato documentado [F], infer\^encia dos autores [I], hip\'otese a testar na bancada [H] e recomenda\c{c}\~ao [R]. A confian\c{c}a de cada conclus\~ao \'e graduada em alta (A), m\'edia (M) ou baixa (B). A aplicabilidade dos registros e taxonomias de vulnerabilidade est\'a na Tabela~\ref{tab:registros}: nenhum deles \'e atribu\'ido de forma gen\'erica, pois o objeto \'e uma propriedade de protocolo e de projeto, e n\~ao a vulnerabilidade de um produto e vers\~ao espec\'ificos.
+
+\subsection{Objeto da an\'alise e estatuto das evid\^encias}
+
+Este trabalho \'e uma proposta experimental, e n\~ao a investiga\c{c}\~ao de um incidente \'unico. O objeto analisado \'e, portanto, um tipo de evento: a aceita\c{c}\~ao, por um autenticador de acesso, de uma resposta v\'alida retransmitida por dois r\'adios intermedi\'arios sem que a chave esteja pr\'oxima. Esse evento tem tr\^es inst\^ancias documentadas como prova de conceito (PoC): Francillon \emph{et al.}~\cite{b1} (PKES cl\'assico), Staat \emph{et al.}~\cite{b3} e Khan~\cite{b4} (BLE). Nenhuma dessas fontes documenta furto real por relay; os casos reais encontrados, reportagens brasileiras~\cite{b15}, um desmantelamento europeu~\cite{b18} e a inje\c{c}\~ao em barramento CAN~\cite{b17}, ou t\^em t\'ecnica n\~ao confirmada ou usam outro mecanismo (Tabela~\ref{tab:comparacao}). Essa fronteira sustenta a verifica\c{c}\~ao do Gate~3 (Tabela~\ref{tab:gate3}): o impacto comprovado \'e o das PoC; o impacto real \'e potencial. A an\'alise segue a l\'ogica de estudo de caso de Runeson e H\"ost~\cite{b12}: o objeto \'e delimitado, as fontes s\~ao trianguladas e as amea\c{c}as \`a validade s\~ao tratadas explicitamente.
+
+\subsection{An\'alise de causa raiz}
+
+\textbf{Causa imediata [F, A].} O autenticador (ve\'iculo ou fechadura) aceita um desafio respondido corretamente pela chave leg\'itima, cujas mensagens chegaram por um enlace auxiliar~\cite{b1,b3,b4}. Nenhum segredo \'e quebrado nem alterado; a criptografia funciona como projetada.
+
+\textbf{Por que foi poss\'ivel (cadeia de porqu\^es).}
+\begin{enumerate}
+\item O protocolo verifica posse do segredo, n\~ao posi\c{c}\~ao da chave [F, A].
+\item A proximidade \'e inferida da alcan\c{c}abilidade do enlace de r\'adio ou da intensidade do sinal, e n\~ao medida [F, A]~\cite{b1,b3}.
+\item No produto avaliado por Khan~\cite{b4}, o relay acrescentou cerca de 8\,ms ao RTT e o ataque continuou eficaz com at\'e 80\,ms; a toler\^ancia daquele produto \'e, portanto, de pelo menos 80\,ms, uma ordem de grandeza acima do atraso do relay [F, M]. No PKES cl\'assico, o atraso m\'aximo aceito variou de 35\,$\mu$s a dezenas de ms conforme o modelo, contra cerca de 120\,ns de um relay sem fio de 30\,m, e os fabricantes parecem fix\'a-lo em 20 a 50 vezes a dispers\~ao do tempo de resposta da chave, para n\~ao recusar o dono~\cite{b1} [F, A]. Que essa folga seja t\'ipica de chaves digitais BLE \'e hip\'otese, testada pela RQ2 [H].
+\item O BLE legado n\~ao oferece primitiva de medi\c{c}\~ao segura de dist\^ancia; UWB e o \emph{Channel Sounding} do Bluetooth~6.0~\cite{b20} foram introduzidos para isso [F, M].
+\item O projeto priorizou conforto passivo (nenhuma a\c{c}\~ao do usu\'ario), custo e compatibilidade com o smartphone comum [I, M].
+\end{enumerate}
+
+Os dois atrasos citados na literatura pertencem a camadas distintas e n\~ao s\~ao compar\'aveis entre si: os cerca de 8\,ms de~\cite{b4} competem com temporizadores de protocolo, enquanto os cerca de 30\,ns de~\cite{b3} competem com o \emph{ranging} por fase, cuja resolu\c{c}\~ao \'e de nanossegundos [F, A].
+
+\textbf{Causa raiz [I, M].} O requisito de seguran\c{c}a ``a chave deve estar perto'' n\~ao \'e verific\'avel no projeto: n\~ao h\'a prova de proximidade (\emph{distance bounding}) vinculada \`a decis\~ao de autoriza\c{c}\~ao. \'E uma falha sist\^emica de requisito e de arquitetura, e n\~ao um defeito isolado de implementa\c{c}\~ao. A Fig.~\ref{fig:ishikawa} organiza as causas por categoria e a Fig.~\ref{fig:arvore} distingue causa imediata de causa raiz.
+
+\textbf{Fatores contribuintes.} T\'ecnicos: componentes de r\'adio de prateleira bastam para o relay~\cite{b3}; o RSSI \'e manipul\'avel por amplifica\c{c}\~ao e sujeito a multipercurso [F]. Humanos: chave ou telefone deixado perto de porta ou janela e aus\^encia de confirma\c{c}\~ao do usu\'ario [I]; o ataque \'e invis\'ivel ao usu\'ario [I]. Processuais: segundo a imprensa especializada, os testes do ADAC ao longo de cerca de dez anos encontraram quase metade de mais de 850 ve\'iculos abr\'iveis por relay, e cerca de um ter\c{c}o tamb\'em ligando o motor~\cite{b19} [F, M-B, fonte secund\'aria]; que a homologa\c{c}\~ao n\~ao exija teste de relay \'e hip\'otese [H].
+
+\textbf{Erro individual $\times$ falha sist\^emica.} Mesmo um usu\'ario que segue todas as boas pr\'aticas n\~ao evita o evento se a chave estiver ao alcance do atacante; o comportamento do usu\'ario contribui, mas n\~ao \'e a causa raiz [I, M].
+
+\textbf{A elimina\c{c}\~ao da causa evita a recorr\^encia? (Pergunta 6).} Parcialmente [I, M]. Adotar prova de proximidade verific\'avel elimina a classe de relay que apenas encaminha mensagens. Contudo, ataques de redu\c{c}\~ao de dist\^ancia contra o pr\'oprio \emph{ranging} seguro foram demonstrados~\cite{b6,b7,b8}, o \emph{ranging} por fase do BLE foi manipulado por relay~\cite{b3}, e mecanismos de furto que n\~ao dependem de relay~\cite{b17,b18} permanecem inalterados.
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  cat/.style={draw, fill=accessblue!10, font=\footnotesize\bfseries, align=center, minimum width=34mm, inner sep=2pt},
+  item/.style={font=\scriptsize, align=left, text width=46mm},
+  eff/.style={draw, thick, fill=gray!10, font=\footnotesize, align=center, text width=27mm, minimum height=16mm},
+  >=Latex
+]
+\draw[->, very thick] (-0.2,0) -- (16.0,0);
+\node[eff, anchor=west] at (16.1,0) {Autentica\c{c}\~ao aceita sem prova de proximidade real};
+
+% Categorias: as tres de cima produzem o evento; as tres de baixo sao contexto e confundidores
+\foreach \cx/\nome in {2.4/Protocolo e autentica\c{c}\~ao, 7.6/Hardware e RF, 12.8/Projeto e requisitos} {
+  \node[cat] at (\cx,4.2) {\nome};
+  \draw[thick] (\cx+2.45,3.95) -- (\cx+2.95,0);
+}
+\foreach \cx/\nome in {2.4/Usu\'ario e contexto, 7.6/Processo e verifica\c{c}\~ao, 12.8/Medi\c{c}\~ao nesta pesquisa} {
+  \node[cat] at (\cx,-4.2) {\nome};
+  \draw[thick] (\cx+2.45,-3.95) -- (\cx+2.95,0);
+}
+
+\node[item, anchor=north] at (2.4,3.8) {Desafio--resposta prova posse do segredo, n\~ao a posi\c{c}\~ao [F]\\Proximidade inferida da alcan\c{c}abilidade do enlace [F]\\Toler\^ancia $\geq$80\,ms $\gg$ 8\,ms no produto de~\cite{b4} [F]\\Folga temporal t\'ipica em BLE [H]};
+\node[item, anchor=north] at (7.6,3.8) {Componentes de prateleira bastam~\cite{b3} [F]\\Alcance estendido a 67--69\,m~\cite{b3} [F]\\RSSI manipul\'avel; n\~ao mede dist\^ancia [F]\\Sem \emph{ranging} seguro no BLE legado [F]};
+\node[item, anchor=north] at (12.8,3.8) {Conforto passivo priorizado [I]\\Custo e compatibilidade com o smartphone [I]\\Sem detec\c{c}\~ao nem alerta de relay [I]};
+
+\node[item, anchor=south] at (2.4,-3.8) {Chave ou telefone perto de porta ou janela [I]\\Sem confirma\c{c}\~ao (PIN, bot\~ao) por padr\~ao [I]\\Ataque invis\'ivel ao usu\'ario [I]};
+\node[item, anchor=south] at (7.6,-3.8) {Teste de relay n\~ao exigido na homologa\c{c}\~ao [H]\\Quase metade dos ve\'iculos do ADAC abr\'iveis ap\'os $\sim$10 anos~\cite{b19} [F, fonte secund\'aria]};
+\node[item, anchor=south] at (12.8,-3.8) {\emph{Overhead} do \emph{stack} confund\'ivel com o do relay [H]\\RSSI sujeito a multipercurso [F]\\Relay GATT $\neq$ relay de enlace; ESP32 $\neq$ ve\'iculo (validade externa) [I]};
+\end{tikzpicture}}
+\caption{Diagrama de Ishikawa do evento ``autentica\c{c}\~ao aceita sem prova de proximidade real''. As tr\^es categorias superiores re\'unem causas de protocolo, r\'adio e projeto, que produzem o evento; as inferiores re\'unem fatores de contexto e de processo e os confundidores da pr\'opria medi\c{c}\~ao. Cada causa traz seu r\'otulo: [F] fato, [I] infer\^encia, [H] hip\'otese.}
+\label{fig:ishikawa}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  nd/.style={draw, rounded corners, align=center, font=\scriptsize, text width=33mm, minimum height=10mm, fill=gray!6},
+  root/.style={nd, very thick, text width=72mm, fill=accessblue!8},
+  contrib/.style={nd, dashed, fill=white, text width=30mm},
+  gate/.style={draw, circle, font=\footnotesize\bfseries, minimum size=8mm, fill=white},
+  >=Latex
+]
+\node[nd, text width=80mm] (imp) at (0,6.3) {Impacto potencial: acesso e partida n\~ao autorizados [I]};
+\node[nd, text width=80mm] (ev) at (0,4.8) {Evento direto (causa imediata): autenticador aceita resposta v\'alida retransmitida [F]};
+\node[gate] (e) at (0,3.45) {E};
+\node[nd] (c1) at (-6.0,1.9) {Mensagens retransmitidas dentro da janela de tempo do protocolo [F]};
+\node[nd] (c2) at (-2.0,1.9) {Overhead de 8\,ms abaixo da toler\^ancia ($\geq$80\,ms) no produto de~\cite{b4} [F]};
+\node[nd] (c3) at (2.0,1.9) {Proximidade = alcan\c{c}abilidade do enlace [F]};
+\node[nd] (c4) at (6.0,1.9) {RSSI e \emph{timeouts} usados como \emph{proxy} de dist\^ancia [I]};
+\node[root] (raiz) at (0,0) {Causa raiz (sist\^emica) [I, M]: requisito ``chave pr\'oxima'' n\~ao verific\'avel, conforto passivo sem \emph{distance bounding}};
+\node[contrib] (h) at (-6.6,0) {Contribuinte humano: chave perto da porta [I]};
+\node[contrib] (p) at (6.6,0) {Contribuinte processual: teste de relay n\~ao padronizado [H]};
+
+\draw[->] (ev) -- (imp);
+\draw[->] (e) -- (ev);
+\foreach \cc in {c1,c2,c3,c4} { \draw[->] (\cc.north) -- (e); }
+\foreach \cc in {c1,c2,c3,c4} { \draw[->] (raiz.north) -- (\cc.south); }
+\draw[->, dashed] (h.north) -- (c1.south west);
+\draw[->, dashed] (p.north) -- (c4.south east);
+\end{tikzpicture}
+\caption{\'Arvore causal, lida de baixo para cima: a causa raiz sist\^emica (borda grossa) sustenta quatro condi\c{c}\~oes t\'ecnicas que, em conjunto (porta E), produzem o evento direto, e este o impacto potencial. Os contribuintes humano e processual (tracejados) agravam, mas n\~ao s\~ao suficientes.}
+\label{fig:arvore}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  thr/.style={draw, rounded corners, align=center, font=\scriptsize, text width=27mm, minimum height=9mm, fill=red!6},
+  cons/.style={draw, rounded corners, align=center, font=\scriptsize, text width=27mm, minimum height=9mm, fill=orange!8},
+  top/.style={draw, ellipse, thick, align=center, font=\footnotesize, text width=28mm, fill=accessblue!10},
+  bar/.style={draw, fill=gray!25, minimum width=3mm, minimum height=26mm, inner sep=0pt},
+  blbl/.style={font=\scriptsize, align=center, text width=22mm},
+  >=Latex
+]
+\node[top] (topo) at (0,0) {Evento topo: autentica\c{c}\~ao aceita via relay [F]};
+
+\node[thr] (t1) at (-7.6,1.5) {Atacante com dois r\'adios (A e B) [F]};
+\node[thr] (t2) at (-7.6,0) {Chave ou telefone ao alcance do Relay A [I]};
+\node[thr] (t3) at (-7.6,-1.5) {Enlace de baixa lat\^encia entre A e B [F]};
+
+\node[cons] (k1) at (7.6,1.5) {Destravamento (PoC) [F]};
+\node[cons] (k2) at (7.6,0) {Partida do motor (PoC) [F]};
+\node[cons] (k3) at (7.6,-1.5) {Furto do ve\'iculo ou de itens: potencial [H]};
+
+\node[bar] (b1) at (-4.6,0) {};
+\node[bar] (b2) at (-2.9,0) {};
+\node[blbl, above=1mm of b1] {Limite temporal estrito\\(RQ2)};
+\node[blbl, below=1mm of b2] {\emph{Ranging} seguro\\(UWB, \emph{Channel Sounding})};
+
+\node[bar] (b3) at (2.9,0) {};
+\node[bar] (b4) at (4.6,0) {};
+\node[blbl, above=1mm of b3] {Confirma\c{c}\~ao do usu\'ario (PIN para dirigir)};
+\node[blbl, below=1mm of b4] {Imobilizador, alarme, rastreador};
+
+\foreach \ta in {t1,t2,t3} { \draw[->] (\ta.east) -- (topo.west); }
+\foreach \ka in {k1,k2,k3} { \draw[->] (topo.east) -- (\ka.west); }
+
+\node[font=\scriptsize\itshape] at (-5.5,-2.6) {amea\c{c}as e barreiras preventivas};
+\node[font=\scriptsize\itshape] at (5.5,-2.6) {barreiras mitigadoras e consequ\^encias};
+\end{tikzpicture}}
+\caption{Diagrama \emph{bow-tie}. \`A esquerda, amea\c{c}as e barreiras preventivas: o limite temporal \'e a barreira que a bancada avalia diretamente (RQ2); o \emph{ranging} seguro \'e tratado pela literatura (RQ3). \`A direita, barreiras mitigadoras e consequ\^encias. Destravamento e partida foram demonstrados apenas em PoC; o furto real por relay n\~ao est\'a estabelecido nas fontes.}
+\label{fig:bowtie}
+\end{figure*}
+
+\subsection{Barreiras: existiam e funcionaram?}
+
+A Tabela~\ref{tab:barreiras} responde \`as perguntas 3 e 4. A Fig.~\ref{fig:bowtie} mostra as mesmas barreiras antes e depois do evento topo.
+
+\begin{table*}[t]
+\caption{Matriz de barreiras. ``Existia'' e ``eficaz'' s\~ao julgados contra o evento de relay, n\~ao contra outros ataques.}
+\label{tab:barreiras}
+\centering
+\footnotesize
+\begin{tabular}{L{2.9cm}L{1.5cm}L{2.9cm}L{2.6cm}L{3.7cm}L{1.6cm}}
+\toprule
+\textbf{Barreira} & \textbf{Tipo} & \textbf{Fun\c{c}\~ao esperada} & \textbf{Existia?} & \textbf{Operacional e eficaz?} & \textbf{Evid\^encia} \\
+\midrule
+Autentica\c{c}\~ao criptogr\'afica (desafio--resposta) & Preventiva & Impedir uso por quem n\~ao tem o segredo & Sim & Operacional, mas n\~ao endere\c{c}a relay: o segredo n\~ao \'e violado [F, A] & \cite{b1,b3,b4} \\
+Janela ou limite temporal do protocolo & Preventiva & Rejeitar respostas atrasadas por encaminhamento & Sim, no produto de~\cite{b4} e nos modelos de~\cite{b1} & Ineficaz: +8\,ms com ataque eficaz at\'e 80\,ms~\cite{b4} [F, M]; no PKES cl\'assico, limites de 35\,$\mu$s a dezenas de ms contra $\approx$120\,ns de relay~\cite{b1} [F, A]. Na bancada, o limite de 160\,ms rejeita 0 de 500 rodadas honestas e aceita 2,6\,\% das retransmitidas; as distribui\c{c}\~oes se sobrep\~oem entre cerca de 107 e 150\,ms (Se\c{c}\~ao~\ref{sec:results}) [F] & \cite{b1,b4}; RQ2 \\
+Verifica\c{c}\~ao de dist\^ancia (\emph{distance bounding}, UWB, \emph{Channel Sounding}) & Preventiva & Provar fisicamente que a chave est\'a pr\'oxima & Ausente no PKES cl\'assico e no BLE legado [F, M]; presente em UWB e no Bluetooth~6.0 & Parcial: redu\c{c}\~ao de dist\^ancia contra UWB HRP demonstrada [F, A] & \cite{b5,b6,b7,b8,b9,b20} \\
+\emph{Ranging} por fase (MCPR) & Detectiva & Medir dist\^ancia pela fase de portadoras & Em alguns produtos BLE [F] & Detecta relay simples de extens\~ao, mas foi manipulado com deslocador de fase [F, A] & \cite{b3} \\
+RSSI como filtro de proximidade & Preventiva & Inferir dist\^ancia pela intensidade & Sim: limiares de RSS observados no ve\'iculo de~\cite{b3} [I] & Ineficaz: o relay amplifica o sinal e satisfaz o limiar [F, A] & \cite{b3}; RQ3 \\
+Confirma\c{c}\~ao do usu\'ario (PIN para dirigir, bot\~ao) & Mitigadora & Exigir ato humano antes da partida & Varia por modelo [I] & N\~ao avali\'avel com as evid\^encias atuais [B] & --- \\
+Detec\c{c}\~ao de relay no ve\'iculo (alerta, \emph{log}) & Detectiva & Registrar ou alertar sobre acesso an\^omalo & N\~ao evidenciada nas fontes [I, B] & --- & aus\^encia de relato \\
+Prote\c{c}\~ao do usu\'ario (bolsa de Faraday, desligar \emph{keyless}) & Mitigadora & Impedir a captura do sinal da chave & Existe como pr\'atica [R] & Depende do usu\'ario; n\~ao medida aqui [B] & --- \\
+Controles \'eticos da bancada & Preventiva (pesquisa) & Evitar dano a terceiros & Sim: bancada fechada, sem ve\'iculo real & Operacional [F] & Se\c{c}\~ao~\ref{sec:ameaca} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Matriz de impacto: comprovado $\times$ potencial}
+
+A Tabela~\ref{tab:impacto} separa o que as evid\^encias comprovam do que \'e apenas potencial (perguntas 7 e 8). Uma vulnerabilidade demonstrada em PoC n\~ao \'e, por si s\'o, impacto real.
+
+\begin{table*}[t]
+\caption{Matriz de impacto. O escopo indica onde a evid\^encia foi obtida.}
+\label{tab:impacto}
+\centering
+\footnotesize
+\begin{tabular}{L{0.5cm}L{3.9cm}L{2.1cm}L{4.2cm}L{3.5cm}L{0.8cm}}
+\toprule
+\textbf{ID} & \textbf{Impacto} & \textbf{Status} & \textbf{Evid\^encia e escopo} & \textbf{Ressalva} & \textbf{Conf.} \\
+\midrule
+I1 & Abertura e partida de ve\'iculos com a chave leg\'itima a at\'e 50\,m, sem linha de visada & Comprovado (PoC) & Francillon \emph{et al.}~\cite{b1}: dez modelos de oito fabricantes & PKES cl\'assico (LF/UHF); n\~ao \'e BLE & A \\
+I2 & Destravamento e partida de Tesla Model~3 via BLE; destravamento de fechadura Nuki~2.0 & Comprovado (PoC) & Staat \emph{et al.}~\cite{b3}: carro 2019, 69\,m (destravar) e 67\,m (partida); fechadura a $\approx$67\,m. Khan~\cite{b4}: carro 2020, $\approx$25\,m & \emph{Advisory} \'e documento de ind\'ustria, n\~ao revisado por pares & A/M \\
+I3 & Atraso do relay pequeno frente \`a toler\^ancia & Comprovado (PoC), um produto & +8\,ms com ataque eficaz at\'e 80\,ms~\cite{b4} & Um ve\'iculo e um \emph{stack}; generaliza\c{c}\~ao \'e [H] & M \\
+I4 & Preval\^encia: quase metade de $>$850 ve\'iculos abr\'iveis por relay; cerca de um ter\c{c}o tamb\'em ligando & Relatado (fonte secund\'aria) & ADAC, via imprensa especializada~\cite{b19} & Dado prim\'ario n\~ao obtido & M-B \\
+P1 & Furtos reais em larga escala por relay BLE & Potencial, n\~ao estabelecido & Casos no Brasil sob investiga\c{c}\~ao; relay citado, n\~ao confirmado~\cite{b15} & Correla\c{c}\~ao com ve\'iculos \emph{keyless} n\~ao prova mecanismo & B \\
+P2 & Perda financeira e seguro & Potencial [H] & Sem dado quantitativo nas fontes & N\~ao se estima valor & B \\
+P3 & Acesso ao interior de resid\^encias (fechaduras) & Potencial [H] & PoC em fechadura~\cite{b3} & Sem relato de ocorr\^encia real & B \\
+P4 & Efeito deste experimento sobre terceiros & Nulo por projeto [F] & Bancada fechada (Se\c{c}\~ao~\ref{sec:ameaca}) & O resultado medir\'a apenas emuladores & A \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{An\'alise de risco e risco residual}
+
+A avalia\c{c}\~ao \'e qualitativa (probabilidade $\times$ severidade em tr\^es n\'iveis), sem n\'umeros inventados (Tabela~\ref{tab:risco}). A probabilidade \'e a dimens\~ao em que as fontes menos sustentam estimativa, e por isso a confian\c{c}a \'e reduzida. A an\'alise cobre apenas cen\'arios de relay; mecanismos de furto sem relay est\~ao fora do escopo e n\~ao s\~ao classificados.
+
+\begin{table*}[t]
+\caption{An\'alise de risco do dom\'inio (P = probabilidade, S = severidade). Os controles s\~ao candidatos [R], n\~ao verificados em campo pelos autores.}
+\label{tab:risco}
+\centering
+\footnotesize
+\begin{tabular}{L{0.5cm}L{4.3cm}L{0.4cm}L{0.4cm}L{1.6cm}L{4.3cm}L{1.6cm}L{0.7cm}}
+\toprule
+\textbf{ID} & \textbf{Cen\'ario} & \textbf{P} & \textbf{S} & \textbf{Inerente} & \textbf{Controle candidato [R]} & \textbf{Residual} & \textbf{Conf.} \\
+\midrule
+R1 & Relay em PKES cl\'assico contra ve\'iculo sem mitiga\c{c}\~ao & M & A & Alto & Bolsa de Faraday; PIN para dirigir; \emph{ranging} seguro & M\'edio & M \\
+R2 & Relay BLE \emph{phone-as-a-key} sem \emph{ranging} seguro & M & A & Alto & UWB ou \emph{Channel Sounding}~\cite{b9,b20}; limite temporal estrito; confirma\c{c}\~ao do usu\'ario & M\'edio-baixo & M \\
+R3 & Relay com manipula\c{c}\~ao de \emph{ranging} (MCPR~\cite{b3}; UWB HRP~\cite{b6,b7,b8}) & B & A & M\'edio & Corre\c{c}\~oes de implementa\c{c}\~ao; verifica\c{c}\~ao de reciprocidade do canal & M\'edio-baixo & M \\
+R4 & Perda agregada atribu\'ivel a relay & --- & --- & N\~ao classificado & --- & --- & B \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{Risco residual (Pergunta 10).} Mesmo com a causa raiz tratada, permanecem: (i) ataques de redu\c{c}\~ao de dist\^ancia contra o pr\'oprio \emph{ranging}~\cite{b3,b6,b7,b8}; (ii) a frota legada, que n\~ao \'e atualiz\'avel por software sem hardware de \emph{ranging} [I]; e (iii) fora do escopo deste trabalho, mecanismos de furto que ignoram a prova de proximidade~\cite{b17,b18}. No pr\'oprio experimento, os riscos de pesquisa e seu tratamento est\~ao na Tabela~\ref{tab:riscos_pesquisa}, seguindo as amea\c{c}as \`a validade de~\cite{b12}.
+
+\begin{table}[h]
+\caption{Riscos da pesquisa (validade) e tratamento}
+\label{tab:riscos_pesquisa}
+\centering
+\footnotesize
+\begin{tabular}{L{0.4cm}L{2.6cm}L{2.7cm}L{0.9cm}}
+\toprule
+\textbf{ID} & \textbf{Risco} & \textbf{Tratamento} & \textbf{Resid.} \\
+\midrule
+V1 & \emph{Overhead} do \emph{stack} ESP32 atribu\'ido ao relay (interna) & \emph{Baseline} na mesma c\'elula; n por c\'alculo de poder & Baixo \\
+V2 & ESP32 n\~ao reproduz ve\'iculos reais (externa) & Escopo declarado; sem generaliza\c{c}\~ao a ve\'iculos & M\'edio (aceito) \\
+V3 & Relay GATT sem criptografia de enlace $\neq$ relay de enlace (externa) & Limita\c{c}\~ao declarada (Se\c{c}\~ao~\ref{sec:ameaca}) & M\'edio (aceito) \\
+V4 & RSSI lido como dist\^ancia (constructo) & Dist\^ancia medida fisicamente & Baixo \\
+V5 & Resultado negativo & Reportado como achado v\'alido & Baixo \\
+V6 & Deriva de rel\'ogios na decomposi\c{c}\~ao por trecho (confiabilidade) & RTT medido em um s\'o rel\'ogio; deriva registrada & Baixo \\
+V7 & Uso indevido da bancada & Bancada fechada; segredo sem valor externo & Baixo \\
+V8 & PHY fixo em 1M pelo verificador BLE~4.2 (externa) & Declarado; sem generaliza\c{c}\~ao a 2M e \emph{Coded} & M\'edio (aceito) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Compara\c{c}\~ao com outros casos}
+
+A Tabela~\ref{tab:comparacao} responde \`a pergunta 9. O crit\'erio \'e se o caso \'e equivalente (mesmo mecanismo de relay) ou apenas an\'alogo, o que evita transferir conclus\~oes de um mecanismo a outro. Os casos an\'alogos sem relay aparecem s\'o como contraste, para sustentar a resposta \`a pergunta 6.
+
+\begin{table*}[t]
+\caption{Compara\c{c}\~ao com casos equivalentes e an\'alogos. ``Equivalente'' = mesmo mecanismo de relay; ``an\'alogo'' = mecanismo diferente.}
+\label{tab:comparacao}
+\centering
+\footnotesize
+\begin{tabular}{L{2.3cm}L{1.6cm}L{2.7cm}L{2.9cm}L{2.6cm}L{2.9cm}}
+\toprule
+\textbf{Caso} & \textbf{Rela\c{c}\~ao} & \textbf{Mecanismo e escopo} & \textbf{O que comprova} & \textbf{Diferen\c{c}a para este trabalho} & \textbf{Li\c{c}\~ao} \\
+\midrule
+Francillon \emph{et al.}, 2011~\cite{b1} & Equivalente & Relay f\'isico em PKES (LF/UHF) & Abertura e partida a at\'e 50\,m & Portador LF/UHF, n\~ao BLE & Proximidade inferida, n\~ao medida \\
+Staat \emph{et al.}, 2022~\cite{b3} & Equivalente & Relay anal\'ogico de camada f\'isica em BLE & Tesla Model~3 (2019) a 67--69\,m; Nuki a $\approx$67\,m; MCPR manipulado & Relay anal\'ogico, sem lat\^encia como fator nem \emph{baseline} de lat\^encia & RSSI n\~ao protege; \emph{ranging} por fase tamb\'em \'e atac\'avel \\
+Khan (NCC), 2022~\cite{b4} & Equivalente & Relay de camada de enlace em BLE & Tesla Model~3 (2020); +8\,ms, eficaz at\'e 80\,ms & Camada de enlace; n\~ao revisado por pares & Janela temporal folgada naquele produto \\
+ADAC, relato de 2026~\cite{b19} & Equivalente (ensaio) & Relay em $>$850 ve\'iculos, via imprensa & Quase metade abr\'ivel; cerca de um ter\c{c}o liga & Fonte secund\'aria & Persist\^encia de longo prazo \\
+Reportagens no Brasil, 2022~\cite{b15} & Indeterminado & Furtos \emph{keyless}; relay citado sem confirma\c{c}\~ao & Casos sob investiga\c{c}\~ao & T\'ecnica n\~ao confirmada & N\~ao atribuir causa sem laudo \\
+Inje\c{c}\~ao CAN, 2023~\cite{b17} & An\'alogo (fora do escopo) & Acesso ao barramento pelo farol; mensagens forjadas & Destravamento e partida sem a chave & N\~ao usa relay & Remover o relay n\~ao elimina o furto \\
+\emph{Software} fraudulento, 2022~\cite{b18} & An\'alogo (fora do escopo) & Programa\c{c}\~ao de chaves por \emph{software} de diagn\'ostico & Centenas de carros furtados na Fran\c{c}a & N\~ao usa relay & Mecanismo real, distinto do analisado \\
+Relay em cart\~oes inteligentes~\cite{b16} & An\'alogo & Relay contra pagamento; \emph{distance bounding} & Defesa por limite de tempo e dist\^ancia & Outro dom\'inio & Mesmo princ\'ipio de defesa \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Gate 3: o que n\~ao foi confundido}
+
+A Tabela~\ref{tab:gate3} demonstra como cada uma das cinco distin\c{c}\~oes exigidas foi mantida, e a Tabela~\ref{tab:sintese} resume as respostas \`as dez perguntas.
+
+\begin{table*}[t]
+\caption{Verifica\c{c}\~ao do Gate 3: distin\c{c}\~oes exigidas e como foram mantidas.}
+\label{tab:gate3}
+\centering
+\footnotesize
+\begin{tabular}{L{2.6cm}L{4.6cm}L{6.6cm}L{1.6cm}}
+\toprule
+\textbf{Distin\c{c}\~ao} & \textbf{Risco de confus\~ao aqui} & \textbf{Como foi evitada} & \textbf{Onde} \\
+\midrule
+Correla\c{c}\~ao $\times$ causalidade & Furtos de ve\'iculos \emph{keyless} no Brasil e a preval\^encia do ADAC lidos como prova de que relay causa furtos & N\~ao se atribui causa a furtos reais~\cite{b15}. A atribui\c{c}\~ao causal do \emph{overhead} usa interven\c{c}\~ao (relay ligado ou desligado) com \emph{baseline} na mesma c\'elula e repeti\c{c}\~oes (RQ1) & Tab.~\ref{tab:impacto} (P1); Se\c{c}.~\ref{sec:metodologia} \\
+Causa imediata $\times$ raiz & Tratar a aceita\c{c}\~ao da mensagem retransmitida como origem do problema & Cadeia de porqu\^es e \'arvore causal separam o evento direto do requisito n\~ao verific\'avel & Fig.~\ref{fig:arvore} \\
+Vulnerabilidade $\times$ impacto & PoC mostra que \'e poss\'ivel, n\~ao que ocorre & Matriz de impacto separa comprovado (PoC) de potencial; impacto real marcado como n\~ao estabelecido & Tab.~\ref{tab:impacto} \\
+Erro individual $\times$ falha sist\^emica & Culpar o usu\'ario que deixa a chave perto da porta & O evento ocorre com usu\'ario em conformidade; comportamento \'e contribuinte, n\~ao causa raiz & Fig.~\ref{fig:ishikawa} \\
+Possibilidade te\'orica $\times$ consequ\^encia confirmada & Extrapolar a PoC para ``furtos em massa'' ou a toler\^ancia de um produto para todo o BLE & R\'otulos [F]/[I]/[H]/[R]; R4 ``n\~ao classificado''; toler\^ancia de 80\,ms restrita ao produto de~\cite{b4}; resultado da bancada limitado a emuladores & Tab.~\ref{tab:risco} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\caption{S\'intese: respostas \`as dez perguntas da Etapa 3.}
+\label{tab:sintese}
+\centering
+\footnotesize
+\begin{tabular}{L{0.3cm}L{4.0cm}L{10.4cm}L{1.2cm}}
+\toprule
+\textbf{\#} & \textbf{Pergunta} & \textbf{Resposta} & \textbf{R\'otulo} \\
+\midrule
+1 & Evento que produziu o impacto & O autenticador aceitou uma resposta v\'alida retransmitida por dois r\'adios & F, A \\
+2 & Por que foi poss\'ivel & Verifica posse do segredo, n\~ao posi\c{c}\~ao; no produto de~\cite{b4}, toler\^ancia $\geq$80\,ms contra 8\,ms de relay & F, A/M \\
+3 & Barreira que deveria evitar ou detectar & Verifica\c{c}\~ao de dist\^ancia; limite temporal estrito; detec\c{c}\~ao de acesso an\^omalo & I, M \\
+4 & Existia e funcionava? & Tempo: existia e foi ineficaz no produto de~\cite{b4}. Dist\^ancia: ausente no legado. RSSI: existia e foi contornado~\cite{b3}. Detec\c{c}\~ao: n\~ao evidenciada & F/I, M \\
+5 & Fatores humanos, t\'ecnicos e processuais & Fig.~\ref{fig:ishikawa}: t\'ecnicos dominam; humano e processual contribuem & F/I/H \\
+6 & Eliminar a causa evita a recorr\^encia? & Parcialmente: elimina o relay que apenas encaminha, n\~ao a manipula\c{c}\~ao do \emph{ranging} nem mecanismos sem relay & I, M \\
+7 & Impactos comprovados & I1--I3: abertura e partida em PoC; atraso pequeno frente \`a toler\^ancia em um produto. I4 apenas relatado & F, A/M \\
+8 & Impactos apenas potenciais & P1--P3: furto real por relay, perda financeira, acesso residencial & H, B \\
+9 & Compara\c{c}\~ao com casos equivalentes & Tab.~\ref{tab:comparacao}: tr\^es equivalentes de PoC e um ensaio relatado; casos reais t\^em mecanismo distinto ou n\~ao confirmado & F, M \\
+10 & Risco residual & Manipula\c{c}\~ao do \emph{ranging}; frota legada; validade externa do ESP32 e do relay GATT & I, M \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[h]
+\caption{Aplicabilidade de registros e taxonomias}
+\label{tab:registros}
+\centering
+\footnotesize
+\begin{tabular}{L{1.5cm}L{5.5cm}}
+\toprule
+\textbf{Registro} & \textbf{Aplica\c{c}\~ao a este caso} \\
+\midrule
+CVE & N\~ao atribu\'ido: o relay explora uma propriedade de protocolo. Na NVD (consulta em 08/11/2026), nenhum CVE cobre o relay BLE de~\cite{b3,b4,b25}. O \'unico CVE de relay contra acesso veicular localizado, o CVE-2020-15912, trata de relay NFC com o cart\~ao-chave do Tesla Model~3, outro portador; o CVE-2018-16806 (PKES do Tesla Model~S) \'e de clonagem por cifra fraca, n\~ao de relay \\
+CWE & N\~ao atribu\'ido: n\~ao h\'a defeito de c\'odigo; a falha \'e de requisito \\
+CVSS, KEV, EPSS & N\~ao aplic\'aveis sem CVE \\
+MITRE ATT\&CK & N\~ao mapeado: nenhuma t\'ecnica descreve a f\'isica do relay de r\'adio \\
+CAPEC & Aproxima\c{c}\~ao conceitual com \emph{Adversary in the Middle} (CAPEC-94)~\cite{b21} [I], sem equival\^encia exata \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+\section{Resultados}
+\label{sec:results}
+
+\subsection{\emph{Overhead} e estatística no nível de campanha}
+
+A 2,24\,m, toda rodada retransmitida em \emph{unicast} foi respondida e autenticada: 1400 rodadas nos três conjuntos com o firmware M-19, e mais 300 nos conjuntos anteriores. A Tabela~\ref{tab:overhead} traz as medianas e o \emph{overhead}, com os intervalos de \emph{bootstrap} no nível de campanha. Nas 28 campanhas diretas e 28 retransmitidas a 2,24\,m, a mediana do tempo de ida e volta foi de 79,1\,ms sem o relay e de 358,5\,ms com ele, um \emph{overhead} de 279,5\,ms (intervalo de 95\,\%: 262,5 a 296,6\,ms). As medianas de campanha das duas configurações se separam por completo ($\delta$ de Cliff $=1{,}00$; Mann--Whitney exato $p\le 0{,}0002$ em cada conjunto; $p$ ajustado por Holm $\le 0{,}0006$). Os três conjuntos independentes mediram o \emph{overhead} em 323\,ms (na amostra), 276\,ms (teste independente) e 275\,ms (replicação).
+
+\begin{table*}[t]
+\caption{\emph{Overhead} da configuração retransmitida em \emph{unicast} sobre a linha de base direta, no nível de campanha. Medianas das rodadas respondidas; os intervalos são de 95\,\% por \emph{bootstrap} de cluster sobre campanhas.}
+\label{tab:overhead}
+\centering
+\footnotesize
+\begin{tabular}{L{3.9cm}L{2.2cm}L{2.2cm}L{2.2cm}L{3.9cm}}
+\toprule
+\textbf{Conjunto} & \textbf{Campanhas (direta, retransmitida)} & \textbf{Mediana direta (ms)} & \textbf{Mediana retransmitida (ms)} & \textbf{\emph{Overhead} (ms), IC de 95\,\%} \\
+\midrule
+2,24\,m, M-19, na amostra & 8, 8 & 74,7 & 397,5 & 322,8 (273,9 a 343,8) \\
+2,24\,m, teste independente & 10, 10 & 81,2 & 356,7 & 275,5 (211,5 a 297,4) \\
+2,24\,m, replicação & 10, 10 & 80,2 & 354,7 & 274,6 (225,7 a 305,4) \\
+2,24\,m, todas M-19 & 28, 28 & 79,1 & 358,5 & 279,5 (262,5 a 296,6) \\
+0,99\,m, M-19 & 10, 10 & 90,4 & 379,6 & 289,2 (246,9 a 301,7) \\
+0,52\,m, M-19 & 10, 10 & 90,0 & 371,5 & 281,5 (248,2 a 309,6) \\
+\midrule
+0,52\,m, firmware anterior & 3, 3 & 76,9 & 384,6 & 307,7 (215,1 a 319,6) \\
+0,99\,m, firmware anterior & 3, 3 & 82,0 & 376,6 & 294,6 (273,4 a 340,0) \\
+2,24\,m, firmware anterior & 3, 3 & 85,7 & 364,5 & 278,9 (274,8 a 366,8) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+A Fig.~\ref{fig:overhead} mostra cada mediana de campanha, de modo que a dispersão entre campanhas fica visível ao lado do \emph{overhead}.
+
+\begin{figure*}[t]
+\centering
+\input{figures/fig_overhead.tex}
+\caption{Medianas de campanha do tempo de ida e volta das rodadas respondidas, na linha de base direta (cinza) e na configuração retransmitida em \emph{unicast} (azul), por layout e conjunto. A barra marca a mediana de cada configuração. A dispersão entre campanhas é o efeito de fase discutido na Seção~\ref{sec:threats}.}
+\label{fig:overhead}
+\end{figure*}
+
+As campanhas anteriores, registradas antes de existir o deslocamento de início, têm três campanhas por lado. O menor valor-p exato bilateral possível para elas é de 0,10, de modo que são apenas descritivas. Elas mostram um \emph{overhead} de cerca de 280 a 310\,ms nos três layouts, o que é consistente com ausência de dependência da distância na resolução de três campanhas por layout. A dispersão da linha de base é pequena: o intervalo interquartil das rodadas diretas é de 20\,ms no conjunto na amostra e de 29\,ms em todas as campanhas M-19, frente a um \emph{overhead} de cerca de 280\,ms, de modo que H1 é sustentada.
+
+\subsection{Distância}
+
+Entre 0,52 e 2,24\,m, o \emph{overhead} ficou entre cerca de 275 e 310\,ms, e toda rodada retransmitida em \emph{unicast} foi respondida. Com o firmware M-19 e dez campanhas por lado em cada layout, o \emph{overhead} é 282\,ms a 0,52\,m, 289\,ms a 0,99\,m e 280\,ms a 2,24\,m, com intervalos que se sobrepõem (248 a 310, 247 a 302 e 263 a 297\,ms). A distância não altera o \emph{overhead} além da dispersão entre campanhas. Os layouts diferem em RSSI (Seção~\ref{sec:rssi}), mas o RSSI não segue um único expoente de perda de percurso entre eles. Um orçamento de enlace com as sensibilidades do \emph{datasheet}~\cite{b29} coloca o alcance do túnel ESP-NOW entre cerca de 50\,m e 2,3\,km na potência padrão, dependendo do expoente de perda de percurso. Trata-se de uma estimativa de modelo, não de uma medição, já que os relays nunca ficaram a mais de 2\,m um do outro. A 0,99\,m com o firmware M-19 (dez campanhas por lado), o \emph{overhead} foi de 289\,ms (intervalo de 95\,\%: 247 a 302\,ms), contra 280\,ms a 2,24\,m. Os dois intervalos se sobrepõem, de modo que a distância entre 0,99 e 2,24\,m não altera o \emph{overhead} além da dispersão entre campanhas.
+
+\subsection{O limite de efetividade: latência injetada}
+\label{sec:sweep}
+
+A Tabela~\ref{tab:sweep} e a Fig.~\ref{fig:sweep} mostram o sucesso das rodadas retransmitidas a 0,99\,m quando o Relay~B acrescenta um atraso $D$ a cada desafio. Uma rodada autentica somente se sua resposta chegar dentro do limite de 2\,s. O relay funciona enquanto $D$ somado ao tempo de ida e volta retransmitido honesto permanece abaixo do limite, e falha depois disso. Com a mediana honesta retransmitida de 358,6\,ms em $D=0$, o limite esperado é de 1641\,ms, e o limite medido, onde o sucesso cai abaixo de 50\,\%, fica entre 1650 e 1675\,ms (interpolação linear entre as duas campanhas que cercam os 50\,\%: 1656\,ms). Respostas atrasadas não decidem o resultado. Uma resposta atrasada chega ao verificador somente se o Relay~B ainda não recebeu o desafio seguinte; caso contrário, o Relay~B a descarta (32 descartes na campanha de 1750\,ms). O verificador descarta as respostas atrasadas que chegam a ele (8, 22 e 36 nas campanhas de 1600, 1650 e 1700\,ms, M-22), e nenhuma campanha da varredura contém linha FAIL.
+
+\begin{table}[t]
+\caption{Sucesso das rodadas retransmitidas a 0,99\,m em função do atraso injetado no Relay~B (uma campanha de 50 rodadas por atraso). Intervalos de Wilson de 95\,\%.}
+\label{tab:sweep}
+\centering
+\footnotesize
+\begin{tabular}{L{1.2cm}L{1.6cm}L{2.2cm}L{2.6cm}}
+\toprule
+\textbf{Atraso (ms)} & \textbf{OK / rodadas} & \textbf{Sucesso (IC de 95\,\%)} & \textbf{Mediana do tempo de ida e volta das OK (ms)} \\
+\midrule
+0 & 50 / 50 & 100,0\,\% (92,9 a 100,0) & 358,6 \\
+500 & 50 / 50 & 100,0\,\% (92,9 a 100,0) & 879,7 \\
+1000 & 50 / 50 & 100,0\,\% (92,9 a 100,0) & 1382,3 \\
+1400 & 50 / 50 & 100,0\,\% (92,9 a 100,0) & 1784,1 \\
+1500 & 50 / 50 & 100,0\,\% (92,9 a 100,0) & 1784,9 \\
+1600 & 36 / 50 & 72,0\,\% (58,3 a 82,5) & 1984,5 \\
+1625 & 45 / 50 & 90,0\,\% (78,6 a 95,7) & 1980,3 \\
+1650 & 27 / 50 & 54,0\,\% (40,4 a 67,0) & 1942,9 \\
+1675 & 18 / 50 & 36,0\,\% (24,1 a 49,9) & 1884,1 \\
+1700 & 8 / 50 & 16,0\,\% (8,3 a 28,5) & 1984,3 \\
+1750 & 8 / 50 & 16,0\,\% (8,3 a 28,5) & 1965,0 \\
+1800 & 0 / 50 & 0,0\,\% (0,0 a 7,1) & -- \\
+1900 & 0 / 50 & 0,0\,\% (0,0 a 7,1) & -- \\
+2200 & 0 / 50 & 0,0\,\% (0,0 a 7,1) & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\input{figures/fig_sweep.tex}
+\caption{Sucesso das rodadas retransmitidas a 0,99\,m em função do atraso que o Relay~B injeta (uma campanha por atraso; as barras são intervalos de Wilson de 95\,\%). A linha tracejada marca 50\,\%. O relay deixa de autenticar quando o atraso injetado somado ao tempo de ida e volta retransmitido honesto ultrapassa o limite de 2\,s do verificador.}
+\label{fig:sweep}
+\end{figure*}
+
+\subsection{Limite de latência e sua replicação}
+\label{sec:bound}
+
+Um limite $T$ sobre o tempo de ida e volta rejeita uma rodada honesta quando seu tempo é maior que $T$ ou quando ela não recebe resposta, e aceita uma rodada retransmitida quando ela é respondida em até $T$. No conjunto na amostra, com oito campanhas por lado, o limite de 150\,ms não rejeitou nenhuma rodada honesta e aceitou 1,5\,\% das rodadas retransmitidas. No conjunto de teste independente, com dez campanhas por lado, registrado depois de fixado o limite de 150\,ms, uma rodada honesta em 500 levou 150,6\,ms; assim, 150\,ms falhou no critério de não rejeitar honestas, enquanto 160\,ms não rejeitou nenhuma e aceitou 1,4\,\% das rodadas retransmitidas. O valor de 160\,ms foi escolhido depois de vermos esse máximo, então o replicamos em um novo conjunto de dez campanhas por lado, com os critérios fixados de antemão. No conjunto de replicação, 160\,ms rejeitou 0 de 500 rodadas honestas (a maior RTT honesta foi de 143,3\,ms) e aceitou 13 de 500 rodadas retransmitidas (2,6\,\%; intervalo de 95\,\% de 1,5 a 4,4\,\%). Nas 28 campanhas diretas e 28 retransmitidas a 2,24\,m, 160\,ms rejeitou 0 de 1400 rodadas honestas e aceitou 26 de 1400 rodadas retransmitidas (1,9\,\%). A Fig.~\ref{fig:bound} mostra a curva de operação no conjunto de replicação.
+
+\begin{figure*}[t]
+\centering
+\input{figures/fig_bound.tex}
+\caption{Curva de operação do limite de ida e volta no conjunto de replicação (dez campanhas diretas e dez retransmitidas, a 2,24\,m). Rodadas honestas rejeitadas (cinza) e rodadas retransmitidas aceitas (azul) conforme varia o limite $T$. A linha tracejada marca o limite de 160\,ms, fixado antes das campanhas de replicação.}
+\label{fig:bound}
+\end{figure*}
+
+As rodadas retransmitidas que passam no limite vêm de poucas campanhas: em cada um dos dois conjuntos, duas campanhas retransmitidas responderam por todas as rodadas aceitas a 160\,ms, e as outras oito não tiveram nenhuma rodada abaixo de 164\,ms. As distribuições honesta e retransmitida se sobrepõem entre cerca de 107 e 150\,ms, de modo que nenhum limite único elimina os dois erros. Um limite mais baixo rejeita mais rodadas honestas, e um mais alto aceita mais rodadas retransmitidas. A margem acima do máximo honesto em 160\,ms é de cerca de 9\,ms no conjunto de teste independente, o que é estreito, e são necessárias mais campanhas antes de usar o limite fora desta pilha.
+
+\subsection{Discriminação por tempo de ida e volta e RSSI}
+\label{sec:rssi}
+
+A 2,24\,m, as medianas de campanha do tempo de ida e volta separam por completo as duas configurações (AUC de 1,00). As medianas de RSSI também as separam por completo: a conexão direta tem mediana de cerca de $-56$\,dBm e a retransmitida de cerca de $-46$\,dBm. Essa separação não vem do relay: na configuração retransmitida, o verificador conversa com o Relay~B, a 12\,cm do carro; na configuração direta, ele conversa com a chave, a 2,24\,m. O RSSI, portanto, identifica com qual dispositivo o verificador está falando, e não pode ser usado como detector de relay nesta bancada. H3 não é sustentada no sentido que um detector precisaria, e o teste exigiria um layout em que o relay e a chave estejam à mesma distância do carro.
+
+\begin{figure}[t]
+\centering
+\input{figures/fig_rssi.tex}
+\caption{Mediana de RSSI por campanha nas configurações direta e retransmitida a 2,24\,m (família M-19, 28 campanhas por lado). A separação segue o dispositivo com o qual o verificador conversa: o Relay~B fica a 12\,cm do carro, e a chave a 2,24\,m.}
+\label{fig:rssi}
+\end{figure}
+
+\subsection{Falhas e transporte}
+
+Em \emph{unicast}, em que o relay usa confirmações no nível MAC, nenhuma rodada retransmitida expirou em nenhum layout. O relay em difusão (\emph{broadcast}), que não tem confirmação e foi executado só a 0,52\,m, perdeu 11 de 150 rodadas (7,3\,\%). A falha vem de quadros perdidos sem confirmação, e não da distância, o que sustenta H2. O layout em difusão não consegue separar as duas causas, de modo que isso é evidência sobre o transporte, não um experimento de distância.
+
+\section{Discussão: mitigações frente aos dados medidos}
+\label{sec:discussion}
+
+\textbf{\emph{Distance bounding}.} O \emph{distance bounding} mede o tempo de um desafio--resposta curto e rápido e deriva dele um limite de distância~\cite{b16,b27,b28}. Um relay só pode acrescentar tempo, por isso só pode aumentar a estimativa. O protocolo exige um relógio que resolva o tempo de propagação da troca, que é de cerca de um nanossegundo para 30\,cm. O \emph{stack} BLE do CYD tem um temporizador de resolução de microssegundos e uma grade de conexão de 50\,ms, de modo que este hardware não consegue resolver o tempo que um protocolo de \emph{distance bounding} precisa. O \emph{overhead} medido, de cerca de 280\,ms, é cerca de $3\times10^{8}$ vezes o tempo de propagação em 30\,cm; portanto, um limite apertado o bastante para enxergar o relay o detectaria. O problema é que um limite desses só é tão bom quanto o relógio.
+
+\textbf{Limites de latência.} Um limite sobre o tempo de ida e volta, como na Seção~\ref{sec:bound}, é prático com o temporizador que o verificador já tem. Ele separa as configurações nesta pilha com 0 rejeições honestas e cerca de 2\,\% de aceitações retransmitidas, mas não é uma defesa completa. A distribuição retransmitida tem uma cauda que chega a cerca de 107\,ms em algumas campanhas, e a distribuição honesta tem uma cauda que chega a 150\,ms. O limite, portanto, desloca o problema do atacante para o gerenciamento de fase e para o hardware: um relay que use um intervalo de conexão menor, ou um enlace mais rápido, moveria sua distribuição abaixo do limite. Nossos resultados não permitem excluir isso.
+
+\textbf{O limite de tempo é o orçamento do relay.} A varredura (Seção~\ref{sec:sweep}) mostra que o relay deixa de autenticar quando a latência que ele acrescenta ultrapassa o limite de tempo do verificador menos o tempo de ida e volta retransmitido honesto. Com limite de 2\,s, o relay tolera cerca de 1650\,ms de latência acrescentada. Um verificador com limite menor força o atacante a ser mais rápido, e um verificador com limite maior facilita o relay. O limite de tempo, portanto, define o orçamento do atacante e deveria ser escolhido a partir da distribuição honesta, e não por convenção. A bancada não pode nos dizer o limite de nenhum veículo real, de modo que este resultado vale para a bancada e para o mecanismo, não para um produto.
+
+\textbf{Ranging por UWB.} A ranging UWB resolve o tempo de propagação, e o CCC Digital Key Release 3.0 inclui a ranging UWB~\cite{b9}. A literatura mostra os dois lados: Singh \emph{et al.} propuseram o reordenamento de pulsos~\cite{b5}, e trabalhos posteriores reduziram a distância medida da medição HRP segura por picos fantasmas e manipulação do relógio~\cite{b6,b7,b8}. A bancada não tem hardware UWB e não o testa, de modo que a discussão é uma comparação, não um resultado.
+
+\textbf{RSSI e detectores multifatoriais.} Nosso resultado de RSSI mostra que a intensidade do sinal carrega informação sobre o dispositivo com o qual o verificador conversa, e não sobre o relay. Detectores que combinam RSSI com tempo de ida e volta e contexto~\cite{b22,b23} podem funcionar, mas este estudo não consegue avaliá-los, porque o layout confunde o sinal.
+
+\section{Ameaças à validade}
+\label{sec:threats}
+
+\textbf{Validade interna.} As campanhas alternaram entre linha de base e retransmitida e não foram randomizadas, e a fase de cada campanha depende do seu horário de início. O deslocamento aleatório de início (M-19) torna independentes as fases de campanhas diferentes, mas não as rodadas dentro de uma campanha. Reduzimos esse efeito tomando a campanha como unidade, mas o número de campanhas por conjunto, de oito a dez, só consegue detectar diferenças grandes: detectar 25\,ms entre duas configurações retransmitidas exigiria cerca de 73 campanhas por configuração, com 80\,\% de poder, porque as medianas das campanhas retransmitidas variam com desvio padrão de 54\,ms. Somente o \emph{overhead} e os resultados do limite de latência são resolvidos neste tamanho.
+
+\textbf{Validade externa.} A chave é um emulador ESP32, não um smartphone. A pilha Bluetooth de um telefone tem latência e escalonamento próprios, de modo que os números não podem ser transferidos para uma chave em telefone sem uma nova medição. O relay é um encaminhador no nível GATT, sem criptografia de enlace; um relay na camada de enlace, como o descrito por Khan~\cite{b4}, ou implementações conformes ao CCC Digital Key~\cite{b9}, não são cobertos. A bancada usa um único PHY (1\,Mbit/s), um único limite de tempo do verificador (2\,s) e distâncias de até 2,24\,m, de modo que os resultados não se estendem a alcances maiores.
+
+\textbf{Validade de construção.} As distâncias são o layout, estimado pelo operador e não medido com instrumento. O RSSI é uma observação auxiliar, não uma medição de distância. O atraso injetado é aplicado apenas ao trecho do desafio, e seu efeito é um tempo acrescentado ao trecho de ida do túnel.
+
+\textbf{Validade de conclusão.} O número de campanhas é pequeno, e os intervalos são intervalos de \emph{bootstrap} sobre campanhas, de modo que descrevem a variação entre campanhas desta bancada. A correção de Holm é aplicada aos valores-p no nível de campanha dos três conjuntos principais. Os modelos logístico e misto não foram ajustados.
+
+\section{Viabilidade e Cronograma}
+\label{sec:viabilidade}
+
+A proposta \'e execut\'avel no calend\'ario da disciplina, e o experimento \'e parte central dela, n\~ao um complemento opcional. O relay do PKES cl\'assico opera em LF e UHF, faixas que o ESP32 n\~ao alcan\c{c}a; por isso a valida\c{c}\~ao \'e conduzida sobre BLE, com \emph{baseline} sem relay em cada c\'elula. Nenhum ve\'iculo ou dispositivo de terceiros \'e alvo.
+
+\textbf{Estado da bancada.} Os quatro pap\'eis (chave, verificador, Relay~A e Relay~B) rodam em placas CYD, e as condi\c{c}\~oes com e sem relay foram medidas em 117 campanhas v\'alidas (Se\c{c}\~ao~\ref{sec:results}). A Tabela~\ref{tab:cronograma} resume o cronograma.
+
+\begin{table}[h]
+\caption{Cronograma por marco}
+\label{tab:cronograma}
+\centering
+\footnotesize
+\begin{tabular}{L{1.7cm}L{5.4cm}}
+\toprule
+\textbf{Marco / data} & \textbf{Atividade} \\
+\midrule
+M1, 14/09/2026 & Problema, escopo e viabilidade (conclu\'ido) \\
+M2, 28/09/2026 & Literatura, metodologia e protocolo de evid\^encias (conclu\'ido) \\
+M3, 26/10/2026 & An\'alise causal, impacto, risco e compara\c{c}\~ao; fechamento da busca na data de corte (conclu\'ido) \\
+M4, 18/11/2026 & Campanha de medi\c{c}\~ao, estat\'istica e resultados com incerteza e tamanho de efeito (esta vers\~ao) \\
+M5, 04/12/2026 & Integra\c{c}\~ao, revis\~ao e pacote de submiss\~ao \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Contribui\c{c}\~ao Cient\'ifica}
+\label{sec:contribuicao}
+
+A contribui\c{c}\~ao deste trabalho \'e declarada em tr\^es componentes, cada uma associada a um dado observ\'avel, uma m\'etrica e um crit\'erio de refuta\c{c}\~ao:
+
+\textbf{1. Protocolo de medi\c{c}\~ao reprodut\'ivel.} Um protocolo experimental documentado para caracteriza\c{c}\~ao de relay BLE contra autentica\c{c}\~ao por chave digital, especificando hardware, vers\~oes de \emph{firmware} e ESP-IDF, contrato GATT, par\^ametros de conex\~ao, dist\^ancias testadas, c\'alculo do n\'umero de repeti\c{c}\~oes e procedimento de coleta e preserva\c{c}\~ao de evid\^encias (logs, \emph{hashes}, ordem randomizada). O crit\'erio de aceite \'e a reprodutibilidade: outro pesquisador, seguindo o protocolo publicado, deve conseguir repetir a campanha e obter resultados compat\'iveis dentro do intervalo de confian\c{c}a relatado.
+
+\textbf{2. Conjunto de dados de lat\^encia, dist\^ancia e decis\~ao de autentica\c{c}\~ao.} Um artefato de dados contendo, para cada ensaio, a condi\c{c}\~ao experimental (com ou sem relay, dist\^ancias, $T_{\max}$), o RTT, a dist\^ancia medida, o RSSI (registrado como vari\'avel observada, e n\~ao como medida de dist\^ancia) e a decis\~ao de autentica\c{c}\~ao. A condi\c{c}\~ao sem relay serve de linha de base para o c\'alculo do \emph{overhead}. O artefato \'e refut\'avel: caso o \emph{overhead} medido n\~ao distinga estatisticamente as condi\c{c}\~oes com e sem relay, a hip\'otese H1 fica enfraquecida.
+
+\textbf{3. Caracteriza\c{c}\~ao emp\'irica dos limites de efetividade do relay em BLE.} Um resultado anal\'itico, e n\~ao apenas uma demonstra\c{c}\~ao de viabilidade, que identifica em quais dist\^ancias e limites temporais o relay deixa de sustentar a autentica\c{c}\~ao, com PHY fixo em 1M, e o quanto RSSI e RTT discriminam presen\c{c}a leg\'itima de retransmiss\~ao (RQ3), contrastando o resultado com o que a literatura prev\^e para \emph{ranging} seguro. O crit\'erio de refuta\c{c}\~ao \'e expl\'icito: se nenhuma condi\c{c}\~ao testada produzir falha de autentica\c{c}\~ao atribu\'ivel ao relay, a caracteriza\c{c}\~ao reporta esse resultado negativo como achado v\'alido, em vez de reformular o experimento at\'e obter sucesso.
+
+Essas tr\^es componentes deslocam o produto cient\'ifico da demonstra\c{c}\~ao do fen\^omeno, j\'a documentada por Francillon \emph{et al.}~\cite{b1} e por Staat \emph{et al.}~\cite{b3}, para o protocolo, o \emph{dataset} e a caracteriza\c{c}\~ao dos limites, reutiliz\'aveis por outros trabalhos independentemente de o relay ter ou n\~ao sucesso na bancada desta dupla.
+
+\textbf{Estado ap\'os o Marco 4.} As tr\^es componentes existem. O protocolo e o c\'odigo est\~ao no reposit\'orio p\'ublico, com \emph{scripts}, manifestos e \emph{hashes}. O \emph{dataset} tem 117 campanhas v\'alidas, com a condi\c{c}\~ao sem relay como linha de base. A caracteriza\c{c}\~ao mostra que o limite de tempo do verificador define o or\c{c}amento de lat\^encia do relay (cerca de 1650\,ms com limite de 2\,s) e que um limite sobre o tempo de ida e volta estreita o ataque sem remov\^e-lo. H1 e H2 foram sustentadas; H3 n\~ao \'e sustentada no sentido que um detector exigiria, porque o RSSI separou as configura\c{c}\~oes pelo layout. O resultado \'e declarado com os limites da Se\c{c}\~ao~\ref{sec:desvios}.
+
+\section{Conclusão}
+\label{sec:conclusion}
+
+Montamos uma bancada de quatro placas CYD para medir como um relay BLE altera a autenticação de um desafio--resposta, com um controle sem relay. Um relay acrescenta cerca de 280\,ms ao tempo de ida e volta, muito acima da variação honesta, e toda rodada retransmitida em \emph{unicast} foi respondida dentro do limite do verificador. O relay deixa de autenticar quando a latência que acrescenta ultrapassa o limite menos o tempo de ida e volta honesto, o que situa o orçamento do atacante em cerca de 1650\,ms nesta bancada. Um limite de latência de 160\,ms não rejeitou nenhuma rodada honesta em 500 num conjunto de replicação e aceitou 2,6\,\% das rodadas retransmitidas, de modo que um limite temporal estreita o ataque sem removê-lo. O RSSI identificou o dispositivo com o qual o verificador conversava, e não o relay. A contribuição são o protocolo, o conjunto de dados e a caracterização do orçamento de latência. Os próximos passos são uma medição com chave em smartphone, um layout que iguale as distâncias do relay e da chave para o teste de RSSI, e um túnel atenuado para o limite de distância.
+
+\section*{Disponibilidade de dados e código}
+
+Os arquivos de firmware, os scripts de análise, os registros brutos com seus manifestos, os planos registrados antes das campanhas de teste independente e de replicação, e a fonte deste artigo estão no repositório público do projeto \url{https://github.com/ricardomdcj/cybersec-pkes-relay}, sob a licença MIT.
+
+\begin{thebibliography}{00}
+\bibitem{b1} A. Francillon, B. Danev, and S. \v{C}apkun, ``Relay attacks on passive keyless entry and start systems in modern cars,'' in \emph{Proc. Netw. Distrib. Syst. Secur. Symp. (NDSS)}, San Diego, CA, USA, 2011. [Online]. Available: \url{https://www.ndss-symposium.org/ndss2011/relay-attacks-passive-keyless-entry-and-start-systems-modern-cars/}
+\bibitem{b2} T. Bianchi, A. Brighente, M. Conti, and E. Pavan, ``SoK: Stealing cars since remote keyless entry introduction and how to defend from it,'' in \emph{Proc. USENIX Symp. Veh. Secur. Privacy (VehicleSec)}, 2025, pp. 161--178. [Online]. Available: \url{https://www.usenix.org/conference/vehiclesec25/presentation/bianchi}
+\bibitem{b3} P. Staat, K. Jansen, C. Zenger, H. Elders-Boll, and C. Paar, ``Analog physical-layer relay attacks with application to Bluetooth and phase-based ranging,'' in \emph{Proc. 15th ACM Conf. Secur. Privacy Wireless Mobile Netw. (WiSec)}, 2022, pp. 60--72. [Online]. Available: \url{https://doi.org/10.1145/3507657.3528536}
+\bibitem{b4} S. Q. Khan, ``Technical advisory: Tesla BLE phone-as-a-key passive entry vulnerable to relay attacks,'' NCC Group, Manchester, U.K., Tech. Advisory, May 15, 2022. [Online]. Available: \url{https://www.nccgroup.com/research/technical-advisory-tesla-ble-phone-as-a-key-passive-entry-vulnerable-to-relay-attacks/}
+\bibitem{b5} M. Singh, P. Leu, and S. \v{C}apkun, ``UWB with pulse reordering: Securing ranging against relay and physical-layer attacks,'' in \emph{Proc. Netw. Distrib. Syst. Secur. Symp. (NDSS)}, 2019. [Online]. Available: \url{https://www.ndss-symposium.org/ndss-paper/uwb-with-pulse-reordering-securing-ranging-against-relay-and-physical-layer-attacks/}
+\bibitem{b6} M. Singh, M. Roeschlin, E. Zalzala, P. Leu, and S. \v{C}apkun, ``Security analysis of IEEE 802.15.4z/HRP UWB time-of-flight distance measurement,'' in \emph{Proc. 14th ACM Conf. Secur. Privacy Wireless Mobile Netw. (WiSec)}, 2021, pp. 227--237. [Online]. Available: \url{https://doi.org/10.1145/3448300.3467831}
+\bibitem{b7} P. Leu, G. Camurati, A. Heinrich, M. Roeschlin, C. Anliker, M. Hollick, S. \v{C}apkun, and J. Classen, ``Ghost peak: Practical distance reduction attacks against HRP UWB ranging,'' in \emph{Proc. 31st USENIX Secur. Symp.}, 2022, pp. 1343--1359. [Online]. Available: \url{https://www.usenix.org/conference/usenixsecurity22/presentation/leu}
+\bibitem{b8} C. Anliker, G. Camurati, and S. \v{C}apkun, ``Time for change: How clocks break UWB secure ranging,'' in \emph{Proc. 32nd USENIX Secur. Symp.}, 2023, pp. 19--36. [Online]. Available: \url{https://www.usenix.org/conference/usenixsecurity23/presentation/anliker}
+\bibitem{b9} Car Connectivity Consortium, ``Digital key release 3.0,'' Whitepaper, 2022.
+\bibitem{b10} D. Suresh, P. V. Joshi, and P. Parandkar, ``Mitigating relay attacks in vehicle access systems using BLE and UWB,'' \emph{Eng. Technol. Appl. Sci. Res. (ETASR)}, vol. 15, no. 5, pp. 26965--26970, 2025. [Online]. Available: \url{https://doi.org/10.48084/etasr.12581}
+\bibitem{b12} P. Runeson and M. H\"ost, ``Guidelines for conducting and reporting case study research in software engineering,'' \emph{Empir. Softw. Eng.}, vol. 14, no. 2, pp. 131--164, 2009. [Online]. Available: \url{https://doi.org/10.1007/s10664-008-9102-8}
+\bibitem{b13} K. Koscher \emph{et al.}, ``Experimental security analysis of a modern automobile,'' in \emph{Proc. IEEE Symp. Secur. Privacy (S\&P)}, Oakland, CA, USA, 2010, pp. 447--462. [Online]. Available: \url{https://doi.org/10.1109/SP.2010.34}
+\bibitem{b14} \emph{Road Vehicles --- Cybersecurity Engineering}, ISO/SAE Standard 21434, 2021.
+\bibitem{b15} F. Demartini, ``Furto de carros `sem chave' est\'a se tornando comum no Brasil,'' Canaltech, Apr. 8, 2022. [Online]. Available: \url{https://canaltech.com.br/seguranca/furto-de-carros-sem-chave-esta-se-tornando-comum-no-brasil-213629/}
+\bibitem{b16} S. Drimer and S. J. Murdoch, ``Keep your enemies close: Distance bounding against smartcard relay attacks,'' in \emph{Proc. 16th USENIX Secur. Symp.}, Boston, MA, USA, 2007, pp. 87--102.
+\bibitem{b17} L. Clark, ``CAN do attitude: How thieves steal cars using network bus,'' The Register, Apr. 6, 2023. [Online]. Available: \url{https://www.theregister.com/2023/04/06/can_injection_attack_car_theft}
+\bibitem{b18} Eurojust, ``Action against criminal group that stole hundreds of cars in France using fraudulent software,'' Oct. 14, 2022. [Online]. Available: \url{https://www.eurojust.europa.eu/news/action-against-criminal-group-stole-hundreds-cars-france-using-fraudulent-software}
+\bibitem{b19} AUTOHAUS, ``Keyless-Systeme im ADAC-Test: Ein Jahrzehnt Komfort mit Sicherheitsl\"ucke,'' Aug. 20, 2026 (fonte secund\'aria sobre resultados do ADAC). [Online]. Available: \url{https://www.autohaus.de/nachrichten/autohersteller/keyless-systeme-im-adac-test-ein-jahrzehnt-komfort-mit-sicherheitsluecke-3892479}
+\bibitem{b20} Bluetooth SIG, ``Bluetooth Core Specification 6.0 feature overview,'' v1.1, Jan. 15, 2025. [Online]. Available: \url{https://www.bluetooth.com/core-specification-6-feature-overview/}
+\bibitem{b21} MITRE, ``CAPEC-94: Adversary in the Middle (AiTM),'' Common Attack Pattern Enumeration and Classification. [Online]. Available: \url{https://capec.mitre.org/data/definitions/94.html}
+\bibitem{b22} J. Wang, K. Lounis, and M. Zulkernine, ``CSKES: A context-based secure keyless entry system,'' in \emph{Proc. IEEE Annu. Comput. Softw. Appl. Conf. (COMPSAC)}, 2019. [Online]. Available: \url{https://doi.org/10.1109/COMPSAC.2019.00120}
+\bibitem{b23} G. Revadigar, C. Javali, and S. K. Jha, ``ProxiCar: Proximity-based secure digital key solution for cars,'' in \emph{Proc. Int. Conf. Commun. Syst. Netw. (COMSNETS)}, 2020. [Online]. Available: \url{https://doi.org/10.1109/COMSNETS48256.2020.9027327}
+\bibitem{b24} A. Abidin, M. El Soussi, J. Romme, P. Boer, D. Singel\'ee, and C. Bachmann, ``Secure, accurate, and practical narrow-band ranging system,'' \emph{IACR Trans. Cryptogr. Hardw. Embed. Syst.}, vol. 2021, no. 2, pp. 106--135, 2021. [Online]. Available: \url{https://doi.org/10.46586/tches.v2021.i2.106-135}
+\bibitem{b25} X. Xie, K. Jiang, R. Dai, J. Lu, L. Wang, Q. Li, and J. Yu, ``Access your Tesla without your awareness: Compromising keyless entry system of Model 3,'' in \emph{Proc. Netw. Distrib. Syst. Secur. Symp. (NDSS)}, 2023. [Online]. Available: \url{https://doi.org/10.14722/ndss.2023.24082}
+\bibitem{b26} D. Suresh, P. V. Joshi, P. Parandkar, A. Gambhir, and K. M. Sudharshan, ``BLE channel sounding: Novel method for enhanced ranging accuracy in vehicle access,'' \emph{IEEE Access}, vol. 13, pp. 67531--67547, 2025. [Online]. Available: \url{https://doi.org/10.1109/ACCESS.2025.3561028}
+\bibitem{b27} S.~Brands and D.~Chaum, ``Distance-bounding protocols,'' in \emph{Advances in Cryptology---EUROCRYPT'93}, LNCS vol.~765, Springer, 1993, pp.~344--359. DOI: 10.1007/3-540-48285-7\_30.
+\bibitem{b28} G.~P.~Hancke and M.~G.~Kuhn, ``An RFID distance bounding protocol,'' in \emph{Proc. IEEE/Create-Net SecureComm}, Athens, Greece, 2005, pp.~67--73. DOI: 10.1109/SECURECOMM.2005.56.
+\bibitem{b29} Espressif Systems, \emph{ESP32 Series Datasheet}, v5.3, Tabelas 5-6 a 5-8 (características de rádio Wi-Fi e Bluetooth).
+\bibitem{b30} IEEE Std 802.15.4z-2020, Amendment to IEEE Std 802.15.4: enhanced ultra-wideband physical layers and ranging techniques, 2020.
+\end{thebibliography}
+
+\EOD
+
+\end{document}
