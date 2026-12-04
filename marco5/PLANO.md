@@ -19,8 +19,8 @@ O artigo desenvolvido no Overleaf do professor não precisa de ZIP, mas o Overle
 - `Apresentacao_Seminário_V2.pptx`: slides do Johny (V2), com notas do apresentador. É a base do PPTX final.
 - `Roteiro_Seminario_V2.md` e `.pdf`: roteiro do mini-seminário (partes do Ricardo e do Johny). Os trechos `==assim==` são as marcações do Ricardo (viram amarelo no PDF). Serve de base para o roteiro do vídeo.
 - `artigo-base/marco4-pkes.tex` e `figures/`: o artigo do Marco 4 (22 páginas, 4 figuras em TikZ/PGFPlots), construído sobre o do Marco 3. É a base do artigo final. `marco4-pkes-Ricardo-Johny.pdf` é o PDF dessa versão.
-  - **Não compila sozinho:** usa `\documentclass{ieeeaccess}`. A classe (`ieeeaccess.cls` e arquivos de apoio) vem do projeto do Overleaf do professor e não está neste repositório.
-  - Compilar com `pdflatex` (MiKTeX) com `TEXINPUTS` apontando para a cópia do template.
+- `artigo-base/template/`: `ieeeaccess.cls`, `IEEEtran.cls`, `Logo.png`, `notaglineLogo.png` e `bullet.png`, extraídos do template IEEE Access fornecido pelo professor (`Etapa 1/IEEE_Access_LaTeX_template.zip`). Os nomes dos logos têm maiúsculas porque a classe os pede assim.
+  - **Para compilar:** copie `marco4-pkes.tex`, `figures/` e o conteúdo de `template/` para a mesma pasta e rode `pdflatex` duas vezes. Testado: 22 páginas, 0 erros. O mesmo vale para subir como projeto no Overleaf.
 
 ## Pendências, em ordem sugerida
 
