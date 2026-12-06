@@ -27,7 +27,7 @@ b2 Bianchi et al. (USENIX VehicleSec 2025, pp. 161–178, com Pavan como quarto 
 ## Ressalvas que restam (baixo risco)
 
 - **b27 (Brands e Chaum):** o evento é de 1993, mas os anais (LNCS 765) saíram em 1994. O artigo usa 1993, que é a forma mais comum. Aceitável.
-- **b22 e b23:** faltam as páginas (b22: 817–822; b23: 282–289). Pode-se acrescentar.
+- **b22 e b23:** páginas acrescentadas em 05/12 (b22: 817–822; b23: 282–289), conferidas no Crossref.
 - **b9 (CCC):** o white paper é público no site do CCC, mas a página de download pede cadastro gratuito. A URL citada é a página de white papers.
 - **b14 (ISO/SAE 21434):** norma paga, conferida só pela página da ISO (edição, ano e título), não pelo texto.
 - **b19 (AUTOHAUS):** fonte secundária sobre o teste do ADAC; o artigo já a marca assim.

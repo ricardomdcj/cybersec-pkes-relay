@@ -26,7 +26,7 @@
 \makeatletter\g@addto@macro{\UrlBreaks}{\do\-\do\_}\makeatother
 \extrafloats{100}
 
-% ---- Compatibility with the IEEE Access class (see the course version for the reasons) ----
+% ---- Compatibility with the IEEE Access class ----
 \definecolor{accessblue}{RGB}{0,86,155}
 \definecolor{greycolor}{RGB}{51,51,51}
 \makeatletter
@@ -35,14 +35,14 @@
   \patchcmd{#1}{VOLUME\ \thevol, \theyear}{}{}{\errmessage{footer: pattern not found}}}}
 \semvolume\ps@headings\semvolume\ps@headings
 \semvolume\ps@titlepage\semvolume\ps@titlepage
+% The class prints "Digital Object Identifier" even with no DOI. With no DOI assigned, the line is removed.
+\patchcmd{\@maketitle}{Digital Object Identifier\space\@doi}{}{}{%
+  \errmessage{DOI line not found}}
 \pagestyle{headings}
 \makeatother
 
-% Pending marker: anything in red still needs a number from the bench or a decision. Remove before submission.
-\newcommand{\pendente}[1]{\textcolor{red}{[PENDING: #1]}}
-
 \begin{document}
-\history{Research article prepared from the EC343E course project (UNIFEI, 2026). Bench data and code: https://github.com/ricardomdcj/cybersec-pkes-relay.}
+\history{Bench data and code: https://github.com/ricardomdcj/cybersec-pkes-relay.}
 \doi{}
 
 \title{Relay Attacks on BLE Digital Keys: Measuring the Latency Budget of Challenge--Response Authentication}
@@ -55,7 +55,7 @@
 {do Carmo J\'unior and da Silva: Relay Attacks on BLE Digital Keys}
 
 \begin{abstract}
-Passive keyless entry systems infer proximity from radio range instead of measuring distance, and a relay attack defeats them by extending the radio channel without breaking any cryptography. Digital keys based on Bluetooth Low Energy (BLE) inherit the same assumption. We built a four-board bench with four ESP32-2432S028R (CYD) boards, acting as the key emulator, the verifier (vehicle), and two relays that carry a nonce-based HMAC challenge--response over the GATT layer through an ESP-NOW tunnel. Across 117 valid campaigns at 0.52, 0.99 and 2.24\,m, a relayed round added a median of about 280\,ms to the honest round-trip time (campaign-level 95\,\% interval 263 to 297\,ms at 2.24\,m, 28 campaigns per side). Every unicast relayed round was answered within the verifier's 2\,s timeout. When we injected a fixed delay in Relay B, the relay stopped authenticating once the delay exceeded about 1,650\,ms (the 50\,\% point lies between 1,640 and 1,675\,ms), which matches the timeout minus the honest relayed round-trip time of 1,641\,ms. A latency bound of 160\,ms, fixed before a replication set of ten direct and ten relayed campaigns, rejected no honest round in 500 and accepted 2.6\,\% of relayed rounds. Honest and relayed round-trip times overlap between about 107 and 150\,ms, so no single bound separates them completely. Between 0.52 and 2.24\,m the round-trip overhead showed no trend across 0.52, 0.99 and 2.24\,m, with ten campaigns per side at each, and RSSI separated the two configurations only through the physical layout. The verifier's timeout therefore sets the relay's latency budget, and a bound on round-trip time trades honest rejections against relayed acceptances rather than removing the relay.
+Passive keyless entry systems infer proximity from radio range instead of measuring distance, and a relay attack defeats them by extending the radio channel without breaking any cryptography. Digital keys based on Bluetooth Low Energy (BLE) inherit the same assumption. We built a four-board bench with four ESP32-2432S028R (CYD) boards, acting as the key emulator, the verifier (vehicle), and two relays that carry a nonce-based HMAC challenge--response over the GATT layer through an ESP-NOW tunnel. Across 137 valid campaigns at 0.52, 0.99 and 2.24\,m, a relayed round added a median of about 280\,ms to the honest round-trip time (campaign-level 95\,\% interval 263 to 297\,ms at 2.24\,m, 28 campaigns per side). Every unicast relayed round was answered within the verifier's 2\,s timeout. When we injected a fixed delay in Relay B, the relay stopped authenticating once the delay exceeded about 1,650\,ms (the 50\,\% point lies between 1,640 and 1,675\,ms), which matches the timeout minus the honest relayed round-trip time of 1,641\,ms. A latency bound of 160\,ms, fixed before a replication set of ten direct and ten relayed campaigns, rejected no honest round in 500 and accepted 2.6\,\% of relayed rounds. Honest and relayed round-trip times overlap between about 107 and 150\,ms, so no single bound separates them completely. Between 0.52 and 2.24\,m the round-trip overhead showed no trend across 0.52, 0.99 and 2.24\,m, with ten campaigns per side at each, and RSSI separated the two configurations only through the physical layout. The verifier's timeout therefore sets the relay's latency budget, and a bound on round-trip time trades honest rejections against relayed acceptances rather than removing the relay.
 \end{abstract}
 
 \begin{keywords}
@@ -75,7 +75,7 @@ Digital keys based on BLE, the phone-as-a-key model, use the same inference. The
 
 This paper provides that measurement. We built a bench of four identical CYD boards: a key emulator, a verifier that plays the vehicle, and two relays. The relays tunnel the GATT challenge and response over ESP-NOW. The verifier records the round-trip time of every round, with and without the relay, and the decision it takes. We ask two research questions. RQ1: what overhead and success rate does a BLE relay add relative to a direct connection? RQ2: at which latency, and at which distance, does the relay stop authenticating? A third question, RQ3, asks whether round-trip time or RSSI discriminates a legitimate key from a relay.
 
-The contributions are three. (i) A reproducible protocol and a measurement bench for a BLE challenge--response with and without relay, released with firmware, scripts, raw logs and hashes. (ii) A dataset of 117 campaigns, each with 50 rounds, and the campaign-level statistics that the dataset supports. (iii) An empirical characterization of the relay's latency budget: a timing bound that separates the two configurations on this stack, a latency sweep that locates the failure point, and an analysis of which signals discriminate. The results show that the verifier's timeout is the quantity that limits the relay, and that a round-trip-time bound is a trade-off, not a complete defence.
+The contributions are three. (i) A reproducible protocol and a measurement bench for a BLE challenge--response with and without relay, released with firmware, scripts, raw logs and hashes. (ii) A dataset of 137 campaigns, each with 50 rounds, and the campaign-level statistics that the dataset supports. (iii) An empirical characterization of the relay's latency budget: a timing bound that separates the two configurations on this stack, a latency sweep that locates the failure point, and an analysis of which signals discriminate. The results show that the verifier's timeout is the quantity that limits the relay, and that a round-trip-time bound is a trade-off, not a complete defence.
 
 Section~\ref{sec:background} places the work against the related literature. Section~\ref{sec:threat} states the threat model and the scope. Section~\ref{sec:bench} describes the bench and the measurement protocol. Section~\ref{sec:method} gives the design and the statistics. Section~\ref{sec:results} reports the results, Section~\ref{sec:discussion} discusses the mitigations against the measured data, Section~\ref{sec:threats} lists the threats to validity, and Section~\ref{sec:conclusion} concludes.
 
@@ -310,7 +310,7 @@ Under unicast, where the relay uses MAC-level acknowledgements, no relayed round
 \section{Conclusion}
 \label{sec:conclusion}
 
-We built a bench of four CYD boards to measure how a BLE relay changes the authentication of a challenge--response, with a control without relay. A relay adds about 280\,ms to the round trip, which is far larger than the honest variation, and every unicast relayed round was answered within the verifier's timeout. The relay stops authenticating when the latency it adds exceeds the timeout minus the honest round trip, which places the attacker's budget at about 1,650\,ms on this bench. A latency bound of 160\,ms rejected no honest round in 500 on a replication set and accepted 2.6\,\% of relayed rounds, so a timing bound narrows the attack but does not remove it. RSSI identified the device the verifier talked to, not the relay. The contribution is the protocol, the dataset and the characterization of the latency budget. The next steps are a measurement on a smartphone key, a layout that equalizes the relay and key distances for the RSSI test, and an attenuated tunnel for the distance limit.
+We built a bench of four CYD boards to measure how a BLE relay changes the authentication of a challenge--response, with a control without relay. A relay adds about 280\,ms to the round trip, which is far larger than the honest variation, and every unicast relayed round was answered within the verifier's timeout. The relay stops authenticating when the latency it adds exceeds the timeout minus the honest round trip, which places the attacker's budget at about 1,650\,ms on this bench. A latency bound of 160\,ms rejected no honest round in 500 on a replication set and accepted 2.6\,\% of relayed rounds, so a timing bound narrows the attack but does not remove it. RSSI identified the device the verifier talked to, not the relay. The contribution is the protocol, the dataset and the characterization of the latency budget. Future work includes a measurement on a smartphone key, a layout that equalizes the relay and key distances for the RSSI test, and an attenuated tunnel for the distance limit.
 
 \section*{Data and Code Availability}
 
@@ -328,8 +328,8 @@ The firmware, the analysis scripts, the raw logs with their manifests, the plans
 \bibitem{b9} Car Connectivity Consortium, ``Digital Key Release 3.0 white paper: The future of vehicle access,'' White paper, Jan. 2022. [Online]. Available: \url{https://carconnectivity.org/whitepapers/}
 \bibitem{b10} D.~Suresh, P.~V.~Joshi, and P.~Parandkar, ``Mitigating relay attacks in vehicle access systems using BLE and UWB,'' \emph{Eng. Technol. Appl. Sci. Res. (ETASR)}, vol.~15, no.~5, pp.~26965--26970, 2025.
 \bibitem{b16} S.~Drimer and S.~J.~Murdoch, ``Keep your enemies close: Distance bounding against smartcard relay attacks,'' in \emph{Proc. 16th USENIX Secur. Symp.}, Boston, MA, USA, 2007, pp.~87--102.
-\bibitem{b22} J.~Wang, K.~Lounis, and M.~Zulkernine, ``CSKES: A context-based secure keyless entry system,'' in \emph{Proc. IEEE Annu. Comput. Softw. Appl. Conf. (COMPSAC)}, 2019.
-\bibitem{b23} G.~Revadigar, C.~Javali, and S.~K.~Jha, ``ProxiCar: Proximity-based secure digital key solution for cars,'' in \emph{Proc. Int. Conf. Commun. Syst. Netw. (COMSNETS)}, 2020.
+\bibitem{b22} J.~Wang, K.~Lounis, and M.~Zulkernine, ``CSKES: A context-based secure keyless entry system,'' in \emph{Proc. IEEE Annu. Comput. Softw. Appl. Conf. (COMPSAC)}, 2019, pp.~817--822.
+\bibitem{b23} G.~Revadigar, C.~Javali, and S.~K.~Jha, ``ProxiCar: Proximity-based secure digital key solution for cars,'' in \emph{Proc. Int. Conf. Commun. Syst. Netw. (COMSNETS)}, 2020, pp.~282--289.
 \bibitem{b24} A.~Abidin, M.~El~Soussi, J.~Romme, P.~Boer, D.~Singel\'ee, and C.~Bachmann, ``Secure, accurate, and practical narrow-band ranging system,'' \emph{IACR Trans. Cryptogr. Hardw. Embed. Syst.}, vol.~2021, no.~2, pp.~106--135, 2021.
 \bibitem{b25} X.~Xie, K.~Jiang, R.~Dai, J.~Lu, L.~Wang, Q.~Li, and J.~Yu, ``Access your Tesla without your awareness: Compromising keyless entry system of Model 3,'' in \emph{Proc. Netw. Distrib. Syst. Secur. Symp. (NDSS)}, 2023.
 \bibitem{b26} D.~Suresh, P.~V.~Joshi, P.~Parandkar, A.~Gambhir, and K.~M.~Sudharshan, ``BLE channel sounding: Novel method for enhanced ranging accuracy in vehicle access,'' \emph{IEEE Access}, vol.~13, pp.~67531--67547, 2025.

@@ -182,6 +182,27 @@ Notes:
   clears leftovers between attempts. After the fix, every campaign from D = 1700 to 2200 ms and the replicates
   succeeded on the first attempt.
 
+## M-19 campaigns at 0.52 m (vehicle d795f50+mod, relays 8d27b6a)
+
+Vehicle image `d795f50+mod` (the M-22 build of the latency sweep, which keeps the M-19 random start offset).
+Relays `8d27b6a` (the `DELAY` firmware) with `DELAY set=0 ms` confirmed in each relayed session's chain log, so
+nothing is added to the challenge path. Layout: car-to-key distance about 0.52 m, with the two relays placed
+between the car and the key (`unicast, relays between car and key` in `INDEX.csv`); the exact relay positions
+were not recorded. Ten direct baseline and ten relayed campaigns, 500 rounds per condition, all answered OK,
+no timeouts.
+
+| Session | Condition | Label | Start offset (ms) |
+|---|---|---|---|
+| 20261119-181640, -182009, -182339, -182709, -183039, -183410, -183738, -184108, -184324, -184702 | baseline (vehicle to key, direct) | `baseline-m19-052` | 901.2, 801.5, 131.0, 436.9, 545.3, 2.9, 697.1, 190.2, 865.9, 763.6 |
+| 20261119-181741, -182110, -182439, -182811, -183142, -183510, -183839, -184208, -184425, -184803 | relayed, unicast, default TX | `relay-m19-052` | 118.2, 445.8, 111.9, 620.4, 420.4, 477.5, 794.5, 392.2, 710.1, 304.0 |
+
+Notes:
+
+- The baseline and relayed campaigns alternated in time.
+- Session 20261119-184654 (baseline) captured no campaign and is under `_invalid/aborted/`. Session
+  20261119-184702 was recorded right after it as the replacement, so both conditions have ten campaigns.
+- The start offsets are the `grid start offset` lines of each `capture_COM8.log`.
+
 ## Run history
 
 `INDEX.csv` has one row per campaign and one row per aborted session. The columns give the session,

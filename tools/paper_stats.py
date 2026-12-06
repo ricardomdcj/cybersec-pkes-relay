@@ -300,7 +300,7 @@ def main(argv=None):
            "- Mixed model with campaign as a random effect: approximated here by the campaign-level tests and "
            "the cluster bootstrap. A fitted mixed model needs statsmodels, not installed on the bench.", ""]
 
-    OUT.write_text("\n".join(md) + "\n", encoding="utf-8")
+    OUT.write_text("\n".join(md) + "\n", encoding="utf-8", newline="\n")
     print("\n".join(md))
     print(f"\nwritten: {OUT}")
     return 0

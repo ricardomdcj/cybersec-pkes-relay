@@ -12,8 +12,8 @@ The firmware logs in English; the expected log lines below are quoted verbatim.
 
 1. Install ESP-IDF v6.1 with the Espressif Installation Manager. In a PowerShell window, load the environment:
    `. C:\Espressif\tools\Microsoft.v6.1.PowerShell_profile.ps1`
-2. Get the code. The newest checkpoint is on `cyd-port`:
-   `git clone https://github.com/ricardomdcj/cybersec-pkes-relay.git pkes-relay`, then `git checkout cyd-port`.
+2. Get the code from `main`:
+   `git clone https://github.com/ricardomdcj/cybersec-pkes-relay.git pkes-relay`.
 3. Generate the local configuration in each firmware folder. `sdkconfig` is gitignored and must not be copied
    from another machine. In `key/`, `vehicle/` and `relays/`, run `idf.py set-target esp32`. Check that
    `CONFIG_IDF_TARGET="esp32"` is in each `sdkconfig`. The first build downloads LVGL into `managed_components/`,

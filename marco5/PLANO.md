@@ -22,6 +22,8 @@ O artigo desenvolvido no Overleaf do professor não precisa de ZIP, mas o Overle
 - `artigo-base/template/`: `ieeeaccess.cls`, `IEEEtran.cls`, `Logo.png`, `notaglineLogo.png` e `bullet.png`, extraídos do template IEEE Access fornecido pelo professor (`Etapa 1/IEEE_Access_LaTeX_template.zip`). Os nomes dos logos têm maiúsculas porque a classe os pede assim.
   - **Para compilar:** copie `marco4-pkes.tex`, `figures/` e o conteúdo de `template/` para a mesma pasta e rode `pdflatex` duas vezes. Testado: 22 páginas, 0 erros. O mesmo vale para subir como projeto no Overleaf.
 
+> **Atualização 05/12:** a lista de tarefas detalhada e o estado atual estão em `TASKS.md`. O artigo final está em `artigo-final/artigo-final-pt.tex`.
+
 ## Pendências, em ordem sugerida
 
 1. **Artigo final (past tense, coerente).**
