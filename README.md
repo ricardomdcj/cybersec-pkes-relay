@@ -7,6 +7,7 @@ ESP-NOW tunnel. The relay forges distance, not identity: the key computes a fres
 relays only carry it.
 
 Authors: Ricardo Magno do Carmo Júnior and Johny Francisco da Silva (PPG-EEL, UNIFEI). Licence: MIT (`LICENSE`).
+Archived on Zenodo: [doi:10.5281/zenodo.24883631](https://doi.org/10.5281/zenodo.24883631) (always resolves to the latest version; cite it with `CITATION.cff`).
 
 **Scope.** Everything here is a closed bench with the authors' own boards and a bench-only key. No vehicle,
 phone or third-party device was a target. The results hold for this bench: an application-level GATT proxy,
