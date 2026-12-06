@@ -91,6 +91,46 @@ R is the resultant length of the send phases within a campaign: 1 means every se
 | unicast A-B 2 replication (car-key 2.24) | 20261119-005819_relay-rep-ab200 | 55.2 | 0.947 | 2.1 |
 | unicast A-B 2 replication (car-key 2.24) | 20261119-010034_relay-rep-ab200 | 274.6 | 0.942 | 44.1 |
 | unicast A-B 2 replication (car-key 2.24) | 20261119-010401_relay-rep-ab200 | 128.8 | 0.938 | 48.0 |
+| baseline 0.99 M-19 | 20261119-070058_baseline-m19-099 | 300.2 | 0.958 | 13.8 |
+| baseline 0.99 M-19 | 20261119-070426_baseline-m19-099 | 721.6 | 0.944 | 31.4 |
+| baseline 0.99 M-19 | 20261119-071052_baseline-m19-099 | 407.1 | 0.959 | 32.6 |
+| baseline 0.99 M-19 | 20261119-071422_baseline-m19-099 | 566.3 | 0.957 | 13.7 |
+| baseline 0.99 M-19 | 20261119-071751_baseline-m19-099 | 566.2 | 0.958 | 16.7 |
+| baseline 0.99 M-19 | 20261119-072014_baseline-m19-099 | 382.4 | 0.957 | 31.7 |
+| baseline 0.99 M-19 | 20261119-072230_baseline-m19-099 | 754.4 | 0.943 | 1.4 |
+| baseline 0.99 M-19 | 20261119-072446_baseline-m19-099 | 778.5 | 0.944 | 42.5 |
+| baseline 0.99 M-19 | 20261119-072816_baseline-m19-099 | 658.8 | 0.957 | 10.4 |
+| baseline 0.99 M-19 | 20261119-073144_baseline-m19-099 | 262.8 | 0.957 | 21.3 |
+| unicast A-B 0.75 M-19 (car-key 0.99) | 20261119-070325_relay-m19-ab075 | 482.4 | 0.941 | 48.9 |
+| unicast A-B 0.75 M-19 (car-key 0.99) | 20261119-071319_relay-m19-ab075 | 940.2 | 0.959 | 24.4 |
+| unicast A-B 0.75 M-19 (car-key 0.99) | 20261119-071649_relay-m19-ab075 | 810.5 | 0.958 | 19.1 |
+| unicast A-B 0.75 M-19 (car-key 0.99) | 20261119-071913_relay-m19-ab075 | 778.4 | 0.957 | 43.4 |
+| unicast A-B 0.75 M-19 (car-key 0.99) | 20261119-072129_relay-m19-ab075 | 928.2 | 0.957 | 26.5 |
+| unicast A-B 0.75 M-19 (car-key 0.99) | 20261119-072346_relay-m19-ab075 | 113.8 | 0.956 | 15.9 |
+| unicast A-B 0.75 M-19 (car-key 0.99) | 20261119-072713_relay-m19-ab075 | 649.7 | 0.949 | 44.6 |
+| unicast A-B 0.75 M-19 (car-key 0.99) | 20261119-073043_relay-m19-ab075 | 760.2 | 0.959 | 2.5 |
+| unicast A-B 0.75 M-19 (car-key 0.99) | 20261119-073411_relay-m19-ab075 | 471.4 | 0.957 | 20.8 |
+| unicast A-B 0.75 M-19 (car-key 0.99) | 20261119-073601_relay-m19-ab075 | 90.8 | 0.958 | 28.0 |
+| baseline 0.52 M-19 | 20261119-181644_baseline-m19-052 | 901.2 | 0.937 | 10.3 |
+| baseline 0.52 M-19 | 20261119-182013_baseline-m19-052 | 801.5 | 0.936 | 16.6 |
+| baseline 0.52 M-19 | 20261119-182342_baseline-m19-052 | 131.0 | 0.952 | 43.7 |
+| baseline 0.52 M-19 | 20261119-182715_baseline-m19-052 | 436.9 | 0.943 | 5.6 |
+| baseline 0.52 M-19 | 20261119-183045_baseline-m19-052 | 545.3 | 0.948 | 4.2 |
+| baseline 0.52 M-19 | 20261119-183413_baseline-m19-052 | 2.9 | 0.931 | 16.4 |
+| baseline 0.52 M-19 | 20261119-183742_baseline-m19-052 | 697.1 | 0.944 | 14.0 |
+| baseline 0.52 M-19 | 20261119-184112_baseline-m19-052 | 190.2 | 0.951 | 23.5 |
+| baseline 0.52 M-19 | 20261119-184328_baseline-m19-052 | 865.9 | 0.950 | 17.7 |
+| baseline 0.52 M-19 | 20261119-184706_baseline-m19-052 | 763.6 | 0.951 | 25.4 |
+| unicast A-B 0.52 M-19 (car-key 0.52) | 20261119-181913_relay-m19-052 | 118.2 | 0.953 | 25.4 |
+| unicast A-B 0.52 M-19 (car-key 0.52) | 20261119-182241_relay-m19-052 | 445.8 | 0.951 | 18.0 |
+| unicast A-B 0.52 M-19 (car-key 0.52) | 20261119-182612_relay-m19-052 | 111.9 | 0.952 | 42.4 |
+| unicast A-B 0.52 M-19 (car-key 0.52) | 20261119-182942_relay-m19-052 | 620.4 | 0.950 | 19.7 |
+| unicast A-B 0.52 M-19 (car-key 0.52) | 20261119-183313_relay-m19-052 | 420.4 | 0.940 | 17.8 |
+| unicast A-B 0.52 M-19 (car-key 0.52) | 20261119-183641_relay-m19-052 | 477.5 | 0.950 | 45.9 |
+| unicast A-B 0.52 M-19 (car-key 0.52) | 20261119-184011_relay-m19-052 | 794.5 | 0.951 | 9.8 |
+| unicast A-B 0.52 M-19 (car-key 0.52) | 20261119-184227_relay-m19-052 | 392.2 | 0.953 | 46.3 |
+| unicast A-B 0.52 M-19 (car-key 0.52) | 20261119-184556_relay-m19-052 | 710.1 | 0.944 | 13.9 |
+| unicast A-B 0.52 M-19 (car-key 0.52) | 20261119-184829_relay-m19-052 | 304.0 | 0.952 | 26.5 |
 
 ## 2. RTT per condition (answered rounds, ms)
 
@@ -111,27 +151,31 @@ R is the resultant length of the send phases within a campaign: 1 means every se
 | unicast A-B 2 held-out (car-key 2.24) | 500 | 121.0 | 356.7 | 456.6 | 512.0 |
 | baseline 2.24 replication | 500 | 57.5 | 80.2 | 107.7 | 143.3 |
 | unicast A-B 2 replication (car-key 2.24) | 500 | 107.4 | 354.7 | 454.0 | 454.5 |
+| baseline 0.99 M-19 | 500 | 57.5 | 90.4 | 140.0 | 150.5 |
+| unicast A-B 0.75 M-19 (car-key 0.99) | 500 | 156.9 | 379.6 | 445.0 | 450.9 |
+| baseline 0.52 M-19 | 500 | 57.3 | 90.0 | 107.4 | 150.6 |
+| unicast A-B 0.52 M-19 (car-key 0.52) | 500 | 135.1 | 371.5 | 452.2 | 581.7 |
 
 ## 3. Operating curve of a bound (pooled over all campaigns, held-out ones included)
 
-Honest rounds: 1850 from 37 direct campaigns. Relayed rounds: 2300 from 46 relayed campaigns. A round is rejected by a bound T when it has no answer or its RTT is above T; a relayed round is accepted when it is answered and its RTT is at most T.
+Honest rounds: 2850 from 57 direct campaigns. Relayed rounds: 3300 from 66 relayed campaigns. A round is rejected by a bound T when it has no answer or its RTT is above T; a relayed round is accepted when it is answered and its RTT is at most T.
 
 | Bound T (ms) | Honest rejected (FRR) | Relayed accepted (FAR) |
 |---|---|---|
-| 100 | 12.8 % | 0.0 % |
-| 110 | 1.4 % | 0.4 % |
-| 120 | 0.9 % | 0.8 % |
-| 130 | 0.6 % | 1.0 % |
-| 140 | 0.2 % | 1.0 % |
-| 150 | 0.1 % | 1.0 % |
-| 160 | 0.0 % | 1.3 % |
-| 170 | 0.0 % | 2.9 % |
-| 180 | 0.0 % | 3.7 % |
-| 200 | 0.0 % | 4.6 % |
-| 250 | 0.0 % | 9.9 % |
-| 300 | 0.0 % | 26.1 % |
+| 100 | 15.5 % | 0.0 % |
+| 110 | 1.2 % | 0.3 % |
+| 120 | 0.9 % | 0.6 % |
+| 130 | 0.7 % | 0.7 % |
+| 140 | 0.4 % | 0.8 % |
+| 150 | 0.1 % | 0.8 % |
+| 160 | 0.0 % | 1.2 % |
+| 170 | 0.0 % | 2.2 % |
+| 180 | 0.0 % | 3.1 % |
+| 200 | 0.0 % | 3.8 % |
+| 250 | 0.0 % | 9.1 % |
+| 300 | 0.0 % | 24.9 % |
 
-The largest honest RTT is 150.6 ms. A bound at that value rejects no honest round in sample, and accepts 1.0 % of relayed rounds.
+The largest honest RTT is 150.6 ms. A bound at that value rejects no honest round in sample, and accepts 0.8 % of relayed rounds.
 
 ## 4. Leave-one-campaign-out check (pooled)
 
@@ -139,8 +183,8 @@ For each direct campaign h: T_h is the (1 - alpha) quantile of the honest rounds
 
 | alpha | T_h min (ms) | T_h median (ms) | T_h max (ms) | Held-out FRR mean | Held-out FRR max | FAR (relayed, pooled) min | FAR median | FAR max |
 |---|---|---|---|---|---|---|---|---|
-| 0.01 | 116.6 | 119.7 | 119.7 | 1.0 % | 6.0 % | 0.8 % | 0.8 % | 0.8 % |
-| 0.05 | 105.2 | 105.8 | 105.9 | 5.5 % | 26.0 % | 0.0 % | 0.0 % | 0.0 % |
+| 0.01 | 115.2 | 118.9 | 118.9 | 1.0 % | 6.0 % | 0.4 % | 0.6 % | 0.6 % |
+| 0.05 | 105.7 | 106.4 | 106.4 | 5.2 % | 22.0 % | 0.0 % | 0.0 % | 0.0 % |
 
 ## 5. Operating curve, M-19 campaigns only (in-sample)
 

@@ -45,6 +45,7 @@ PERIOD_US = 50000
 OFFSET_RE = re.compile(r"grid start offset (\d+) us")
 M19 = "M-19"
 HELDOUT = "held-out"
+AT_224 = "2.24"  # car-key distance in the condition names of the 2.24 m layout
 T_FIXED = 150.0  # fixed in heldout-150ms-plan.md before the held-out campaigns were recorded
 REPL = "replication"
 T_REPL = 160.0  # fixed in replication-160ms-plan.md before the replication campaigns were recorded
@@ -218,13 +219,15 @@ def main(argv=None):
     camps = load_campaigns()
     honest = [c for c in camps if c["honest"]]
     relayed = [c for c in camps if not c["honest"]]
-    m19 = [c for c in camps if M19 in c["name"]]
+    # The 0.99 m and 0.52 m M-19 series came later and also carry "M-19" in their names; the in-sample set and
+    # section 8 are the 2.24 m campaigns only.
+    m19 = [c for c in camps if M19 in c["name"] and AT_224 in c["name"]]
     m19_honest = [c for c in m19 if c["honest"]]
     m19_relayed = [c for c in m19 if not c["honest"]]
     held = [c for c in camps if HELDOUT in c["name"]]
     held_honest = [c for c in held if c["honest"]]
     held_relayed = [c for c in held if not c["honest"]]
-    fw = [c for c in camps if M19 in c["name"] or HELDOUT in c["name"] or REPL in c["name"]]
+    fw = [c for c in camps if AT_224 in c["name"] and (M19 in c["name"] or HELDOUT in c["name"] or REPL in c["name"])]
     fw_honest = [c for c in fw if c["honest"]]
     fw_relayed = [c for c in fw if not c["honest"]]
     rep = [c for c in camps if REPL in c["name"]]
@@ -277,7 +280,7 @@ def main(argv=None):
            "Sections 3 to 6 and 8 are in-sample or pooled.",
            "- A bound is valid for this stack and these distances. It is not a general defence (LIMITATIONS.md, "
            "limit 2)."]
-    OUT.write_text("\n".join(md) + "\n", encoding="utf-8")
+    OUT.write_text("\n".join(md) + "\n", encoding="utf-8", newline="\n")
     print("\n".join(md))
     print(f"\nwritten: {OUT}")
     return 0

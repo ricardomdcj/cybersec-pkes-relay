@@ -50,3 +50,4 @@ Onde pôr: logo depois do resumo, em bloco curto, como no EC334E. Mais **uma fra
 4. Nenhum dado sensível foi colocado na ferramenta: a chave pré-compartilhada da bancada não tem valor externo.
 5. Falta declarar nos **slides** e no **vídeo** (uma linha no slide final e uma frase na fala).
 6. O Turnitin é a ferramenta da UNIFEI para originalidade; só vale citar se o professor pedir.
+7. **05/12:** a declaração (PT) foi inserida no artigo final (`artigo-final/artigo-final-pt.tex`), logo após o resumo, com uma frase em "Ferramentas e versões". Ajuste em relação ao rascunho: sem a menção à disciplina e sem afirmar que os autores conferiram as referências (a conferência foi feita em fontes primárias; a releitura dos artigos pelos autores continua pendente).

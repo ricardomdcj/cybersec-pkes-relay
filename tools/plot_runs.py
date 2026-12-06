@@ -185,7 +185,7 @@ def timeseries(conds, path):
                f"TIMEOUT {counts['TIMEOUT']}", 11)
         for k, line in enumerate(info):
             s.text(tx, pt + 40 + k * 16, line, 11, color="#333")
-    path.write_text(s.render(), encoding="utf-8")
+    path.write_text(s.render(), encoding="utf-8", newline="\n")
 
 
 def histogram(conds, path):
@@ -243,7 +243,7 @@ def histogram(conds, path):
         s.text(lx + 18, top + 16 + i * 52, name, 11, weight="bold")
         med = f"median {statistics.median(xs):.1f} ms" if xs else "no answered rounds"
         s.text(lx + 18, top + 32 + i * 52, f"n={len(xs)}  {med}", 11, color="#333")
-    path.write_text(s.render(), encoding="utf-8")
+    path.write_text(s.render(), encoding="utf-8", newline="\n")
     return True
 
 
@@ -295,7 +295,7 @@ def boxplot(conds, path):
             s.circle(cx, Y(o), 3, "none", 1, col)
         s.text(cx, top + ph + 18, st["name"], 11, anchor="middle", weight="bold")
         s.text(cx, top + ph + 34, f"n={st['n']}", 11, anchor="middle", color="#555")
-    path.write_text(s.render(), encoding="utf-8")
+    path.write_text(s.render(), encoding="utf-8", newline="\n")
     return True
 
 

@@ -213,7 +213,7 @@ def write_outputs(out_dir, conds, all_rounds):
             "rtt_us", "rssi_dbm", "itvl_1_25ms", "mtu", "turn_b_us", "turn_a_us",
             "tunnel_us", "vehicle_b_us", "txfailures_a", "txfailures_b"]
     with open(out_dir / "rounds.csv", "w", encoding="utf-8", newline="") as fh:
-        w = csv.writer(fh)
+        w = csv.writer(fh, lineterminator="\n")
         w.writerow(cols)
         for r in all_rounds:
             w.writerow([r["condition"], r["label"], r["dist"], r["round"], r["nonce"],
@@ -265,7 +265,7 @@ def write_outputs(out_dir, conds, all_rounds):
     md += ["", "Notes: TIMEOUT rounds are excluded from the RTT statistics and included in the "
            "success rate. CI of the median and of the difference by bootstrap (2000 resamples, "
            f"seed {SEED}). CI of the rate by Wilson 95 %."]
-    (out_dir / "summary.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    (out_dir / "summary.md").write_text("\n".join(md) + "\n", encoding="utf-8", newline="\n")
     return "\n".join(md)
 
 

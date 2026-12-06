@@ -99,7 +99,7 @@ def main(argv=None):
               "- TX 19.5 dBm is the typical ESP-NOW power (Table 5-6, 11b mode); TX 2 dBm is the lowest value the bench used (TXPOW 8).",
               "- The car-key distances 0.99 and 2.24 m are estimates from the layout."]
     out = pathlib.Path(args.out)
-    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print("\n".join(lines))
     print(f"\nwritten: {out}")
     return 0

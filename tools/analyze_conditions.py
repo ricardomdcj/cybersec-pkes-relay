@@ -306,7 +306,7 @@ def main(argv=None):
         conds.append(report)
         all_rounds += rounds
     ar.write_outputs(out, conds, all_rounds)
-    (out / "summary.md").write_text(summary_markdown(conds), encoding="utf-8")
+    (out / "summary.md").write_text(summary_markdown(conds), encoding="utf-8", newline="\n")
     print(f"outputs in: {out}")
     return 0
 

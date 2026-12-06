@@ -110,9 +110,9 @@ def main(argv=None):
     md += ["", "The relay's effectiveness limit is set by the verifier's timeout and by the honest relayed RTT, not "
            "by the distance: the timeout is a bench constant, and a real vehicle may use a different one.", ""]
 
-    OUT_MD.write_text("\n".join(md) + "\n", encoding="utf-8")
+    OUT_MD.write_text("\n".join(md) + "\n", encoding="utf-8", newline="\n")
     with open(OUT_CSV, "w", encoding="utf-8", newline="") as fh:
-        w = csv.writer(fh)
+        w = csv.writer(fh, lineterminator="\n")
         w.writerow(["delay_ms", "rounds", "ok", "fail", "timeout", "success_pct", "wilson_lo_pct",
                     "wilson_hi_pct", "median_rtt_ok_ms", "rtt_ok_min_ms", "rtt_ok_max_ms", "campaign"])
         for r in rows:

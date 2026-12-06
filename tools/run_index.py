@@ -111,7 +111,7 @@ def main(argv=None):
     rows.sort(key=lambda r: (r["session"], r["campaign"]))
     out = RUNS / "INDEX.csv"
     with open(out, "w", encoding="utf-8", newline="") as fh:
-        writer = csv.DictWriter(fh, fieldnames=COLUMNS)
+        writer = csv.DictWriter(fh, fieldnames=COLUMNS, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     counts = {s: sum(1 for r in rows if r["status"] == s) for s in ("valid", "invalid", "aborted")}

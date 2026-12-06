@@ -229,3 +229,10 @@ on the CYD. Full details and the script commands are in `tools/sim/README.md`.
 - Commit messages are in English and end with the `Co-Authored-By` line the workflow asks for.
 - Build output (`build/`, `.cxx/`, `managed_components/`), `local.properties`, and regenerated `sdkconfig` are gitignored; keep them out of commits.
 - Progress is kept in `IMPROVEMENTS.md` (tasks and checkpoints) and `TASKS.md` (milestones).
+- **Data integrity.** `.gitattributes` marks `data/**` as `-text`, so git never converts line endings there and
+  the bytes are the same on every platform. The tools write LF (`newline="\n"`, `lineterminator="\n"`); keep it
+  that way in any new writer. After changing anything under `data/`, run `python -I tools/make_sha256sums.py`
+  (new files must be tracked, or added with `git add -N`, to be included) and check with
+  `sha256sum -c data/SHA256SUMS.txt` from the repo root. The analysis scripts regenerate the files in
+  `data/analysis-20261118/` byte for byte; a diff there after rerunning them means something changed.
+  `data/DICTIONARY.md` documents every file and column.
