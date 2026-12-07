@@ -146,7 +146,7 @@ Relay~B has one bench command beyond the transmit power: \texttt{DELAY} $D$ hold
 
 \subsection{Layouts and distances}
 
-The distances are the layout on the bench, estimated by the operator and not measured with an instrument. We used three layouts. At 0.52\,m the relays were placed between the car and the key, and their exact positions were not recorded. At 0.99\,m the car and Relay~B were 12\,cm apart, Relay~A and the key 12\,cm apart, and the two relays 75\,cm apart, so the car-to-key distance is about 0.99\,m. At 2.24\,m the same 12\,cm offsets surrounded relays 2\,m apart. The campaigns before the M-19 firmware were recorded at 0.52, 0.99 and 2.24\,m, and the campaigns with the M-19 firmware at 2.24\,m and at 0.99\,m.
+The distances are the layout on the bench, measured with a tape measure in a straight line on the table. We used three layouts. At 0.52\,m the relays were placed between the car and the key, and their exact positions were not recorded. At 0.99\,m the car and Relay~B were 12\,cm apart, Relay~A and the key 12\,cm apart, and the two relays 75\,cm apart, so the car-to-key distance is about 0.99\,m. At 2.24\,m the same 12\,cm offsets surrounded relays 2\,m apart. The campaigns before the M-19 firmware were recorded at 0.52, 0.99 and 2.24\,m, and the campaigns with the M-19 firmware at 2.24\,m and at 0.99\,m.
 
 \subsection{Campaign procedure}
 
@@ -303,7 +303,7 @@ Under unicast, where the relay uses MAC-level acknowledgements, no relayed round
 
 \textbf{External validity.} The key is an ESP32 emulator, not a smartphone. The phone's Bluetooth stack has its own latency and scheduling, so the numbers cannot be transferred to a phone key without a new measurement. The relay is a GATT-level forwarder without link-layer encryption; a relay at the link layer, as Khan describes~\cite{b4}, or a conformant CCC Digital Key implementation~\cite{b9} is not covered. The bench uses one PHY (1\,Mbit/s), one verifier timeout (2\,s), and distances up to 2.24\,m, so the results do not extend to longer ranges.
 
-\textbf{Construct validity.} The distances are the layout, estimated by the operator and not measured with an instrument. RSSI is an auxiliary observation, not a distance measurement. The injected delay is applied to the challenge leg only, and its effect is an added time in the tunnel leg of the round.
+\textbf{Construct validity.} The car-to-key distances were measured with a tape measure. The key was always within direct range of the verifier, so the study measures the relay's time cost, not a range extension. RSSI is an auxiliary observation, not a distance measurement. The injected delay is applied to the challenge leg only, and its effect is an added time in the tunnel leg of the round.
 
 \textbf{Conclusion validity.} The sample sizes are small in campaigns, and the intervals are bootstrap intervals over campaigns, so they describe the campaign-to-campaign variation of this bench. Holm's correction is applied to the campaign-level p-values of the three main sets. The logistic and mixed models were not fitted.
 

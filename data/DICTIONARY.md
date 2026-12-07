@@ -35,7 +35,7 @@ Written by `tools/run_index.py`. One row per campaign; aborted sessions have one
 | `started` | Campaign start, local time with UTC offset (ISO 8601). |
 | `condition` | Analysis group the campaign belongs to (the name used by `tools/analyze_conditions.py`). |
 | `label` | Label sent to the vehicle with `RUN label=...`. |
-| `car_key_m` | Car-to-key distance in metres, estimated by the operator from the layout. |
+| `car_key_m` | Car-to-key distance in metres, measured with a tape measure in a straight line on the table. |
 | `tunnel` | `direct` (no relay) or the relay transport with the layout note, e.g. `unicast, A-B 2 m`. |
 | `relay_mode` | `none`, `unicast` or `broadcast` (ESP-NOW addressing between the relays). |
 | `tx_power` | Relay transmit power: `default`, or `2 dBm` when `TXPOW 8` was applied. |

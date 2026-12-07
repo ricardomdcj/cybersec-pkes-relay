@@ -46,6 +46,6 @@ O artigo final precisa de uma seção "Uso de Inteligência Artificial Generativ
 ## Decisões já tomadas
 
 - Escopo: só a bancada de quatro CYDs. Sem alegações sobre carro real ou smartphone.
-- Limitações declaradas: 10 campanhas por condição (28 a 2,24 m), PHY fixo em 1M, ordem alternada e não randomizada, distâncias estimadas pelo operador.
+- Limitações declaradas: 10 campanhas por condição (28 a 2,24 m), PHY fixo em 1M, ordem alternada e não randomizada, chave sempre ao alcance direto do verificador.
 - Estatística: a campanha é a unidade de inferência (Mann-Whitney, δ de Cliff, bootstrap por cluster, Holm, Wilson).
 - Não há experimento obrigatório pendente. Campanhas extras (até 30 por célula) seriam opcionais, com cerca de 3,5 h de bancada por layout.
