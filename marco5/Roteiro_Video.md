@@ -6,7 +6,7 @@
 
 **Tempo previsto:** cerca de 23 min (Johny ≈ 12 min, Ricardo ≈ 11 min).
 
-**Tempo medido na simulação final (06/12):** 22 min 08 s (Johny 11:27, Ricardo 10:41), com a voz do Ricardo clonada e ajustada e a do Johny sintética. Uma primeira simulação, antes dos trechos extras dos slides 5, 9, 11, 12, 14, 18 e 19, deu 19 min 15 s, abaixo do mínimo; por isso eles foram acrescentados. Ao gravar, falem sem pressa e façam pausas nas trocas de slide; se ainda ficar curto, dá para estender os slides 9 (Fig. 6), 11 (curva da varredura) ou 14 (barreiras).
+**Tempo medido na simulação final (06/12):** 22 min 08 s (Johny 11:27, Ricardo 10:41), com a voz do Ricardo clonada e ajustada e a do Johny sintética. Uma primeira simulação, antes dos trechos extras dos slides 5, 9, 11, 12, 14, 18 e 19, deu 19 min 15 s, abaixo do mínimo; por isso eles foram acrescentados. Ao gravar, falem sem pressa e façam pausas nas trocas de slide; se ainda ficar curto, dá para estender os slides 9 (Fig. 7), 11 (curva da varredura) ou 14 (barreiras).
 
 | # | Slide | Quem | Tempo | Item pedido pelo professor |
 |---|---|---|---|---|
@@ -127,7 +127,7 @@
 
 ## Slide 9 — Resultado 1: o relay acrescenta cerca de 280 ms (Ricardo, 1:20)
 
-**Na tela:** (slide 6 do seminário) +280 ms, IC, δ = 1,00, tabela por distância. Se possível, a Fig. 6 do artigo (medianas por campanha).
+**Na tela:** (slide 6 do seminário) +280 ms, IC, δ = 1,00, tabela por distância. Se possível, a Fig. 7 do artigo (medianas por campanha).
 
 **Fala:**
 > O relay deixa a resposta uns 280 milissegundos mais lenta. Sem relay, a resposta leva uns 79 ms; com relay, uns 359. A 2,24 metros, com 28 campanhas de cada lado, o acréscimo foi de 279,5 ms, com intervalo de confiança de 262 a 297. E o delta de Cliff deu 1: nenhuma campanha com relay se mistura com as sem relay. Por distância, deu 281 a 0,52 m, 289 a 0,99 m e 280 a 2,24 m, e os intervalos se sobrepõem. Até 2,24 metros, a gente não viu a distância mudar esse custo. Mas atenção ao que isso quer dizer: com dez campanhas por lado, a gente só conseguiria enxergar uma diferença de uns 68 ms pra cima. Então não dá pra dizer que a distância não tem efeito nenhum, só que não apareceu um efeito maior que isso. E como o limite do verificador é de 2 segundos, todas as rodadas com relay foram autenticadas. Repara também na figura: cada ponto é a mediana de uma campanha. Os pontos de uma mesma configuração se espalham, porque cada campanha cai numa fase diferente da conexão Bluetooth. Mesmo assim, a variação típica das rodadas honestas fica entre uns 20 e 30 milissegundos, e o relay soma 280. Por isso a separação é tão clara.
@@ -136,7 +136,7 @@
 
 ## Slide 10 — NOVO: Resultado 2: onde estão os 280 ms (Ricardo, 1:10)
 
-**Na tela:** uma barra empilhada ou a Tabela 13 do artigo (2,24 m, 28 campanhas): verificador ↔ Relay B **156 ms**; túnel ESP-NOW **24,5 ms**; Relay A ↔ chave **207 ms**. Comparação: enlace direto honesto ≈ 78 ms.
+**Na tela:** uma barra empilhada ou a Tabela 15 do artigo (2,24 m, 28 campanhas): verificador ↔ Relay B **156 ms**; túnel ESP-NOW **24,5 ms**; Relay A ↔ chave **207 ms**. Comparação: enlace direto honesto ≈ 78 ms.
 
 **Fala:**
 > Esse foi um ponto que o professor pediu no parecer: separar de onde vem o atraso. Cada relay registra quanto tempo ele levou entre receber o desafio e devolver a resposta. Com esses dois tempos, dá pra quebrar cada rodada em três pedaços sem precisar sincronizar relógios. O resultado: o túnel ESP-NOW entre os relays custa só uns 25 ms, e quase não varia. O grosso está nos dois enlaces Bluetooth que o relay acrescenta: uns 156 ms do lado do carro e uns 207 do lado da chave, contra uns 78 do enlace direto. A nossa leitura é que cada enlace precisa esperar o próximo evento da conexão, e as duas conexões do relay não estão alinhadas. Isso é uma inferência nossa. E o que fica de fora: o processamento dentro das placas não foi separado do tempo de rádio, e a reconexão não entra, porque as rodadas correm com a conexão já aberta.
@@ -223,7 +223,7 @@
 **Na tela:** (slide 11 do seminário) atualizar "10 a 28 campanhas por condição".
 
 **Fala:**
-> Tudo isso vale pra nossa bancada e pro mecanismo, não pra um produto. As limitações principais: o relay é de aplicação, sem criptografia de enlace; a chave é um emulador, não um celular; as distâncias vão até 2,24 metros e foram estimadas pelo operador, não medidas com instrumento; o número de campanhas ficou abaixo do planejado, de 10 a 28 por condição; a ordem foi alternada, não sorteada; e só um modo de rádio. O professor apontou essas mesmas fraquezas no parecer, e a gente as colocou no artigo junto de cada resultado que elas afetam. No artigo, essas ameaças estão organizadas em quatro grupos: validade interna, como a ordem e a fase das campanhas; validade externa, como o emulador no lugar do celular; validade de construção, como a distância estimada e o RSSI; e validade de conclusão, como o número de campanhas. E cada limitação aparece também junto do resultado que ela afeta, não só no fim.
+> Tudo isso vale pra nossa bancada e pro mecanismo, não pra um produto. As limitações principais: o relay é de aplicação, sem criptografia de enlace; a chave é um emulador, não um celular; as distâncias vão até 2,24 metros, com a chave sempre ao alcance direto do carro; o número de campanhas ficou abaixo do planejado, de 10 a 28 por condição; a ordem foi alternada, não sorteada; e só um modo de rádio. O professor apontou essas mesmas fraquezas no parecer, e a gente as colocou no artigo junto de cada resultado que elas afetam. No artigo, essas ameaças estão organizadas em quatro grupos: validade interna, como a ordem e a fase das campanhas; validade externa, como o emulador no lugar do celular; validade de construção, como a chave sempre ao alcance direto e o RSSI; e validade de conclusão, como o número de campanhas. E cada limitação aparece também junto do resultado que ela afeta, não só no fim.
 
 ---
 

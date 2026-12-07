@@ -22,8 +22,8 @@ bound to the nonce, not to time or place.
 
 1. **Timing, not distance.** Propagation over 30 cm is about 1 ns one way. The relay adds about 240 ms,
    so the bench detects the relay through its processing and hop latency, not through the separation of
-   the boards. The `dist_m` column is the label the operator typed with `RUN dist=`. It is not a
-   measurement.
+   the boards. The `dist_m` column is the label the operator typed with `RUN dist=`; the car-to-key
+   distances were measured with a tape measure on the table (confirmed by the authors on 2026-12-07).
 2. **A timing limit is not a general defence.** In the pilot, the baseline maximum is 97.5 ms and the
    relayed minimum is 263 ms, so a limit between them would separate these rounds. That is in-sample and
    holds only for this stack. A faster relay with fewer hops could stay below such a limit. Any limit must
@@ -87,8 +87,8 @@ bound to the nonce, not to time or place.
 
 ## Methods drafts (adapt them; state how the separations were set and measured)
 
-- Distance: "The separation between the boards was set by the operator and recorded as the distance label
-  of each run. The bench did not measure it."
+- Distance: "The car-to-key separation was measured with a tape measure, in a straight line on the table,
+  and recorded as the distance label of each run."
 - Threat model: "The pre-shared key is a fixed bench constant, so an attacker in this study can compute
   valid responses. The relay does not need the key."
 - Statistics: "Each condition was run in N sessions of 50 rounds. Intervals are bootstrap intervals over

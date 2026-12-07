@@ -96,7 +96,7 @@ O que mudou no artigo final:
 - [x] **T39.** Seção "Respostas às Perguntas de Pesquisa", com RQ1 a RQ3, o que se generaliza e o que é específico, e pontos fortes e fracos.
 - [x] **T40.** Tabela de controles na Discussão: causa tratada, causa ou sintoma, tipo, evidência, custo e risco residual.
 
-O artigo final está com 25 páginas. Nenhum documento da disciplina define limite de páginas.
+O artigo final está com 26 páginas (25 antes da revisão externa de 07/12). Nenhum documento da disciplina define limite de páginas.
 
 **Repositório (05/12):**
 - [x] **T20.** 286 dos 567 hashes tinham sido calculados sobre cópias CRLF do Windows e falhariam no Linux, no macOS e no ZIP do GitHub. Agora `.gitattributes` (`data/** -text`) mantém os bytes iguais em qualquer sistema, `tools/make_sha256sums.py` gera o arquivo (e `--check` confere), e os 568 arquivos conferem com `sha256sum -c data/SHA256SUMS.txt` a partir da raiz.
@@ -113,3 +113,19 @@ O artigo final está com 25 páginas. Nenhum documento da disciplina define limi
 - [x] **Simulação do vídeo** (pedido do Ricardo, 05/12): 20 min 53 s (Johny 9:49 com a voz neural Andrew; Ricardo 11:04 com a voz dele clonada localmente por XTTS-v2). Arquivo em `EC343E - Cybersecurity\Etapa 5\Simulacao_Video_v1.mp4` (fora do repo). **Margem curta: fica perto do mínimo de 20 min.** É só para medir o tempo; o vídeo entregue deve ser gravado pelos autores (ou declarar a voz sintética).
 
 **Limpeza depois de 09/12:** a simulação do vídeo deixou ambientes Python, modelos de voz e áudios em `E:\work\pkes-video` (cerca de 11 GB) e modelos em `E:\work\hf-cache`. O `E:\work\pkes-video\LEIA-ME.md` explica como regenerar a simulação e lista exatamente o que apagar e o que manter (`HF_HOME` e `PIP_CACHE_DIR` agora apontam para o E:).
+
+## Revisão externa (07/12/2026)
+
+Um revisor sem contexto do projeto leu o artigo final. O que foi corrigido:
+- [x] **H3:** pelo critério registrado ela foi sustentada (o RSSI acompanha o Relay B, não a chave); o texto dizia o contrário em três lugares.
+- [x] **H2:** sustentada quanto ao tempo; quanto à distância, não refutada entre 0,52 e 2,24 m (não houve falha a testar).
+- [x] **Distâncias:** o texto dizia "estimadas pelo operador, não medidas com trena", o que estava errado. Os autores confirmaram que foram medidas com trena, em linha reta, sobre a mesa. Corrigido no artigo, nas versões curtas (`paper/`), no roteiro, no PPTX, no `README`, no `LIMITATIONS.md` e em `data/`.
+- [x] **Figura da bancada** (FigCraft, `figures/fig_bancada.*`), com os 12 cm do Relay B; **tabela das 137 campanhas** por conjunto; **M-19 e M-22** definidos na metodologia.
+- [x] **Parâmetros BLE e ESP-NOW** na tabela de ferramentas (intervalo de 50 ms, latência 0, *supervision timeout* 2,56 s, MTU 256; canal 1).
+- [x] **Limite de 160 ms:** o agregado de 1400 rodadas ficou marcado como descritivo (inclui o conjunto usado para escolher o valor); acrescentados os resultados a 0,52 e 0,99 m (0 de 500 honestas rejeitadas em cada).
+- [x] **Varredura:** dito que há uma campanha por atraso, o que explica 1400 ≈ 1500 ms, 72 % < 90 % e 8/50 repetido; 1656 ms é indicativo.
+- [x] **AUC:** o IC degenera com separação completa; o número operacional é o por rodada.
+- [x] **Trechos BLE:** o desalinhamento das grades explica no máximo cerca de 50 ms por trecho; o restante não foi isolado.
+- [x] **Escopo:** a chave sempre esteve ao alcance direto do verificador; o estudo mede custo de tempo, não extensão de alcance.
+- [x] Contribuição 3 no passado; DOI da versão (10.5281/zenodo.24883672); linha "Dados e código" retirada do cabeçalho.
+- Não feito, de propósito: condensar a parte inicial (itens obrigatórios da disciplina) e explicar a causa dos 280 ms (precisaria de experimento novo).

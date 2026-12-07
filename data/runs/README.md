@@ -47,8 +47,9 @@ Notes:
 ## Physical separation at about 2 m
 
 Layout on the table, in order: car, relay B, relay A, key. Car to relay B 12 cm, relay B to relay A
-about 2 m (estimated by eye), relay A to key 12 cm. `dist_m` is the car-key separation, estimated at
-2.24 m from those distances. The USB cables (2 to 3 m) set the limit: the boards already sit on both
+about 2 m, relay A to key 12 cm. `dist_m` is the car-key separation, 2.24 m.
+Correction (2026-12-07): the authors confirmed that the car-to-key distances of all layouts were measured with
+a tape measure, in a straight line on the table; the earlier wording here said the relay spacing was estimated by eye. The USB cables (2 to 3 m) set the limit: the boards already sit on both
 sides of the computer, so about 2 m between relay A and relay B is the largest separation this bench
 reaches.
 

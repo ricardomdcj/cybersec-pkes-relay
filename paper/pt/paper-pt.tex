@@ -154,7 +154,7 @@ O Relay~B tem um comando de bancada além da potência de transmissão: \texttt{
 
 \subsection{Layouts e distâncias}
 
-As distâncias são o layout da bancada, estimadas pelo operador e não medidas com instrumento. Usamos três layouts. A 0,52\,m os relays foram posicionados entre o carro e a chave, e suas posições exatas não foram registradas. A 0,99\,m o carro e o Relay~B ficavam a 12\,cm, o Relay~A e a chave a 12\,cm, e os dois relays a 75\,cm; assim, a distância carro-chave é de cerca de 0,99\,m. A 2,24\,m, os mesmos deslocamentos de 12\,cm cercavam relays a 2\,m de distância. As campanhas anteriores ao firmware M-19 foram registradas a 0,52, 0,99 e 2,24\,m, e as campanhas com o firmware M-19 a 2,24\,m e a 0,99\,m.
+As distâncias são o layout da bancada, medidas com trena em linha reta sobre a mesa. Usamos três layouts. A 0,52\,m os relays foram posicionados entre o carro e a chave, e suas posições exatas não foram registradas. A 0,99\,m o carro e o Relay~B ficavam a 12\,cm, o Relay~A e a chave a 12\,cm, e os dois relays a 75\,cm; assim, a distância carro-chave é de cerca de 0,99\,m. A 2,24\,m, os mesmos deslocamentos de 12\,cm cercavam relays a 2\,m de distância. As campanhas anteriores ao firmware M-19 foram registradas a 0,52, 0,99 e 2,24\,m, e as campanhas com o firmware M-19 a 2,24\,m e a 0,99\,m.
 
 \subsection{Procedimento de campanha}
 
@@ -311,7 +311,7 @@ Em \emph{unicast}, em que o relay usa confirmações no nível MAC, nenhuma roda
 
 \textbf{Validade externa.} A chave é um emulador ESP32, não um smartphone. A pilha Bluetooth de um telefone tem latência e escalonamento próprios, de modo que os números não podem ser transferidos para uma chave em telefone sem uma nova medição. O relay é um encaminhador no nível GATT, sem criptografia de enlace; um relay na camada de enlace, como o descrito por Khan~\cite{b4}, ou implementações conformes ao CCC Digital Key~\cite{b9}, não são cobertos. A bancada usa um único PHY (1\,Mbit/s), um único limite de tempo do verificador (2\,s) e distâncias de até 2,24\,m, de modo que os resultados não se estendem a alcances maiores.
 
-\textbf{Validade de construção.} As distâncias são o layout, estimado pelo operador e não medido com instrumento. O RSSI é uma observação auxiliar, não uma medição de distância. O atraso injetado é aplicado apenas ao trecho do desafio, e seu efeito é um tempo acrescentado ao trecho de ida do túnel.
+\textbf{Validade de construção.} As distâncias carro--chave foram medidas com trena. A chave ficou sempre dentro do alcance direto do verificador, de modo que o estudo mede o custo temporal do relay, e não a extensão de alcance. O RSSI é uma observação auxiliar, não uma medição de distância. O atraso injetado é aplicado apenas ao trecho do desafio, e seu efeito é um tempo acrescentado ao trecho de ida do túnel.
 
 \textbf{Validade de conclusão.} O número de campanhas é pequeno, e os intervalos são intervalos de \emph{bootstrap} sobre campanhas, de modo que descrevem a variação entre campanhas desta bancada. A correção de Holm é aplicada aos valores-p no nível de campanha dos três conjuntos principais. Os modelos logístico e misto não foram ajustados.
 

@@ -33,7 +33,7 @@ not a link-layer or physical-layer relay, and not a smartphone key. See `SCOPE.m
 | 4 | ESP32-2432S028R (CYD): classic ESP32 (BLE 4.2, 1M PHY only), 320x240 ST7789 display, RGB LED, CH340 USB-serial | Key, verifier, Relay A, Relay B |
 | 4 | USB cable for the board (the CYD has a micro-USB port; some revisions also have USB-C) | Power, flashing and the UART log of each board |
 | 1 | Windows PC with four free USB ports (or a powered hub) | Runs the campaign scripts and reads the four UARTs at once |
-| - | Table space for the layouts: car-to-key 0.52, 0.99 and 2.24 m | Distances were set by the operator, not measured with an instrument |
+| - | Table space for the layouts: car-to-key 0.52, 0.99 and 2.24 m | Car-to-key distances measured with a tape measure, in a straight line on the table |
 
 No other hardware is needed: the relays talk over ESP-NOW and every board is powered by its USB cable.
 
