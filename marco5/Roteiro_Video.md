@@ -8,7 +8,7 @@
 
 **Tempo previsto:** cerca de 23 min (Johny ≈ 12 min, Ricardo ≈ 11 min).
 
-**Tempo medido na simulação final (06/12):** 22 min 08 s (Johny 11:27, Ricardo 10:41), com a voz do Ricardo clonada e ajustada e a do Johny sintética. Uma primeira simulação, antes dos trechos extras dos slides 5, 9, 11, 12, 16 (análise causal), 18 e 19, deu 19 min 15 s, abaixo do mínimo; por isso eles foram acrescentados. Depois da simulação, as falas dos slides 8, 10, 11, 12 e 17 cresceram com as correções da revisão de 07/12 (cerca de 40 s a mais), de modo que o total estimado fica perto de 22 min 50 s. Ao gravar, falem sem pressa e façam pausas nas trocas de slide; se ainda ficar curto, dá para estender os slides 9 (Fig. 7), 11 (curva da varredura) ou 16 (barreiras, na análise causal).
+**Tempo medido na simulação final (07/12, com este roteiro e a ordem nova):** 23 min 03 s (Johny 11:35, Ricardo 11:27), com a voz do Ricardo clonada e ajustada e a do Johny sintética. A simulação de 06/12, antes das correções da revisão e da troca de ordem, deu 22 min 08 s; uma primeira, antes dos trechos extras dos slides 5, 9, 11, 12, 16 (análise causal), 18 e 19, deu 19 min 15 s, abaixo do mínimo, e por isso eles foram acrescentados. Ao gravar, falem sem pressa e façam pausas nas trocas de slide; se ainda ficar curto, dá para estender os slides 9 (Fig. 7), 11 (curva da varredura) ou 16 (barreiras, na análise causal).
 
 | # | Slide | Quem | Tempo | Item pedido pelo professor |
 |---|---|---|---|---|
