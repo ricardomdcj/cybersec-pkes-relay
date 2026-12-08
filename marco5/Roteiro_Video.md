@@ -148,7 +148,7 @@
 **Na tela:** (slide 7 do seminário) a curva da varredura, 1,65 s e "atraso + RTT do relay > 2 s".
 
 **Fala:**
-> Quanto atraso extra o relay aguenta antes de falhar? Pra descobrir, a gente fez o Relay B segurar cada desafio de propósito, por um tempo D, e foi aumentando. A conta é simples: o relay funciona enquanto D mais o tempo normal do relay fica abaixo dos 2 segundos do verificador. Com o relay levando 358,6 ms, a previsão era falhar perto de 1641 ms. Na medição, o sucesso cai abaixo de 50% entre 1650 e 1675 ms, e interpolando dá 1656. Previsto e medido bateram. A lição: o limite de tempo do verificador é o orçamento do atacante. Quanto mais folgado o limite, mais fácil pro relay. Só um cuidado: foi uma campanha por atraso, por isso a curva não é perfeitamente decrescente; tem 72% em 1600 e 90% em 1625. Um detalhe que a gente conferiu: as respostas que chegam atrasadas não decidem nada. Ou o Relay B já recebeu o desafio seguinte e descarta a resposta velha, foram 32 descartes na campanha de 1750 milissegundos, ou ela chega ao verificador e ele também descarta. Nenhuma campanha da varredura teve uma assinatura errada: o relay só perde por tempo.
+> Quanto atraso extra o relay aguenta antes de falhar? Pra descobrir, a gente fez o Relay B segurar cada desafio de propósito, por um tempo D, e foi aumentando. A conta é simples: o relay funciona enquanto D mais o tempo normal do relay fica abaixo dos 2 segundos do verificador. Com o relay levando 358,6 ms, a previsão era falhar perto de 1641 ms. Na medição, o sucesso cai abaixo de 50% entre 1650 e 1675 ms, e interpolando dá 1656. Previsto e medido bateram. A lição: o limite de tempo do verificador é o orçamento do atacante. Quanto mais folgado o limite, mais fácil pro relay. Só um cuidado: foi uma campanha por atraso, por isso a curva não é perfeitamente decrescente; tem 72% em 1600 e 90% em 1625, e o 1656 é só um valor indicativo. Um detalhe que a gente conferiu: as respostas que chegam atrasadas não decidem nada. Ou o Relay B já recebeu o desafio seguinte e descarta a resposta velha, foram 32 descartes na campanha de 1750 milissegundos, ou ela chega ao verificador e ele também descarta. Nenhuma campanha da varredura teve uma assinatura errada: o relay só perde por tempo.
 
 ---
 
@@ -211,10 +211,10 @@
 
 ## Slide 17 — Respostas às RQs e hipóteses (Johny, 1:10)
 
-**Na tela:** (slide 12 do seminário) RQ1 respondida; RQ2 parcial; RQ3 respondida; H1 e H2 sustentadas, H3 não.
+**Na tela:** (slide 12 do seminário) RQ1 respondida; RQ2 parcial; RQ3 respondida; H1 sustentada; H2 sustentada no tempo e não refutada na distância; H3 sustentada pelo critério registrado.
 
 **Fala:**
-> Voltando às três perguntas. RQ1: o relay custa uns 280 ms e autentica todas as rodadas. Respondida, e H1 se sustenta. RQ2: o relay para de funcionar pelo tempo, quando o atraso passa de uns 1650 ms, com o limite de 2 segundos. A distância de falha não foi alcançada e o modo de rádio não foi testado, então a resposta é parcial, e H2 se sustenta até 2,24 metros. RQ3: o tempo de resposta separa os grupos, mas um limite único ainda deixa passar 2,6%; e o RSSI não detecta o relay, só a posição das placas. Por isso H3, no sentido de servir como detector, não se sustenta.
+> Voltando às três perguntas. RQ1: o relay custa uns 280 ms e autentica todas as rodadas. Respondida, e H1 se sustenta. RQ2: o relay para de funcionar pelo tempo, quando o atraso passa de uns 1650 ms, com o limite de 2 segundos. A distância de falha não foi alcançada e o modo de rádio não foi testado, então a resposta é parcial: H2 se sustenta quanto ao tempo e, quanto à distância, não foi refutada até 2,24 metros. RQ3: o tempo de resposta separa os grupos, mas um limite único ainda deixa passar 2,6%; e o RSSI não detecta o relay, só a posição das placas. Pelo critério que a gente registrou, isso sustenta H3: o RSSI acompanha o Relay B, e não a chave.
 
 ---
 
