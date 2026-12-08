@@ -96,7 +96,7 @@ O que mudou no artigo final:
 - [x] **T39.** Seção "Respostas às Perguntas de Pesquisa", com RQ1 a RQ3, o que se generaliza e o que é específico, e pontos fortes e fracos.
 - [x] **T40.** Tabela de controles na Discussão: causa tratada, causa ou sintoma, tipo, evidência, custo e risco residual.
 
-O artigo final está com 25 páginas (depois da revisão externa e do ajuste de posicionamento das tabelas, 07/12). Nenhum documento da disciplina define limite de páginas.
+O artigo final está com 23 páginas (depois da revisão externa e do ajuste de posicionamento das tabelas e figuras, 07/12). Nenhum documento da disciplina define limite de páginas.
 
 **Repositório (05/12):**
 - [x] **T20.** 286 dos 567 hashes tinham sido calculados sobre cópias CRLF do Windows e falhariam no Linux, no macOS e no ZIP do GitHub. Agora `.gitattributes` (`data/** -text`) mantém os bytes iguais em qualquer sistema, `tools/make_sha256sums.py` gera o arquivo (e `--check` confere), e os 568 arquivos conferem com `sha256sum -c data/SHA256SUMS.txt` a partir da raiz.
