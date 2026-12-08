@@ -221,28 +221,6 @@ Nenhum ve\'iculo real nem dispositivo de terceiros foi alvo do experimento: todo
 \section{Trabalhos Relacionados e Lacuna de Pesquisa}
 \label{sec:literatura}
 
-\subsection{Protocolo de busca}
-
-A busca seguiu um protocolo reprodut\'ivel, registrado para permitir repeti\c{c}\~ao independente.
-
-\textbf{Base e execu\c{c}\~ao.} A busca foi executada no OpenAlex, \'indice bibliogr\'afico aberto que agrega os registros de IEEE Xplore, ACM Digital Library, USENIX, Springer e demais editoras, por meio de sua interface de programa\c{c}\~ao (API) p\'ublica, com as \emph{strings} aplicadas a t\'itulo e resumo. A escolha de um \'indice aberto permite que qualquer leitor repita a consulta sem acesso institucional; o \emph{script}, os registros brutos e a planilha de triagem acompanham o reposit\'orio do trabalho. IEEE Xplore, ACM Digital Library e Scopus n\~ao foram consultados diretamente, o que se registra como limita\c{c}\~ao. A busca foi complementada por \emph{snowballing} a partir dos trabalhos inclu\'idos e do SoK de Bianchi \emph{et al.}~\cite{b2}, e por fontes setoriais oficiais (Bluetooth \emph{Special Interest Group}, SIG, Car Connectivity Consortium e \emph{advisories} t\'ecnicos de laborat\'orios identific\'aveis).
-
-\textbf{\emph{Strings}.} S1, principal: \emph{(``BLE'' OR ``digital key'' OR ``phone as a key'') AND (relay OR relaying) AND (latency OR ranging OR ``distance bounding'')}. S2, complementar, para o contexto automotivo: \emph{(``relay attack'' OR ``distance bounding'') AND (PKES OR ``digital key'' OR BLE OR UWB) AND (vehicle OR automotive)}.
-
-\textbf{Data de corte.} 17/08/2026, aplicada como limite de data de publica\c{c}\~ao dos registros; a consulta foi executada em 08/11/2026. P\'aginas vivas e \emph{advisories} s\~ao arquivados na data de acesso.
-
-\textbf{Inclus\~ao.} Trabalho prim\'ario sobre relay contra controle de acesso por proximidade, ou sobre a seguran\c{c}a de mecanismos de \emph{ranging}, com avalia\c{c}\~ao experimental e aderente ao portador BLE; como contraste para a RQ3, entram tamb\'em estudos experimentais de \emph{ranging} seguro em UWB. Ingl\^es ou portugu\^es.
-
-\textbf{Exclus\~ao.} Duplicatas; portador LF/UHF ou sem rela\c{c}\~ao com BLE; aus\^encia de avalia\c{c}\~ao experimental de relay ou de \emph{ranging}; trabalho n\~ao prim\'ario (revis\~ao); objeto fora do dom\'inio de acesso por proximidade; dados insuficientes para extra\c{c}\~ao.
-
-\textbf{Sele\c{c}\~ao.} A \emph{string} S1 retornou 60 registros e a S2, 26 (86 no total); removidas 4 duplicatas, restaram 82. A triagem por t\'itulo excluiu 54 registros fora do dom\'inio, em sua maioria trabalhos sobre redes \emph{mesh} BLE e retransmiss\~ao em Internet das Coisas (IoT), que usam ``relay'' em outro sentido. A triagem por resumo avaliou 28 registros e excluiu 20: 13 por portador LF/UHF ou sem rela\c{c}\~ao com BLE, 4 por aus\^encia de avalia\c{c}\~ao experimental de relay ou de \emph{ranging}, 2 por n\~ao serem prim\'arios e 1 por objeto fora do dom\'inio. Dos 8 eleg\'iveis, 1 foi exclu\'ido por dados insuficientes (resumo sem resultados e texto integral inacess\'ivel), e 7 foram inclu\'idos~\cite{b3,b10,b22,b23,b24,b25,b26}. O \emph{snowballing} acrescentou 6 trabalhos prim\'arios~\cite{b1,b4,b5,b6,b7,b8} e 2 documentos de contexto~\cite{b2,b9}. A justificativa de cada exclus\~ao est\'a na planilha de triagem; os casos amb\'iguos foram revisados pelo segundo autor.
-
-\textbf{Qualidade.} Cada fonte \'e avaliada por autoridade (revis\~ao por pares, ve\'iculo), transpar\^encia do m\'etodo, disponibilidade de artefatos, validade dos resultados, ader\^encia ao recorte e limita\c{c}\~oes declaradas, resumidas em alta, m\'edia ou baixa na Tabela~\ref{tab:literatura}. Quando o texto integral n\~ao estava acess\'ivel aos autores, os dados foram extra\'idos do resumo, e a tabela o indica.
-
-\subsection{Matriz de literatura}
-
-A Tabela~\ref{tab:literatura} traz uma linha por estudo ou documento prim\'ario, com tecnologia e alvo, plataforma, \emph{baseline}, dist\^ancia, lat\^encia, resultado e mitiga\c{c}\~ao, limita\c{c}\~oes, v\'inculo com as RQs e qualidade. ``N/D'' indica valor n\~ao divulgado na fonte; ``(resumo)'' indica extra\c{c}\~ao feita apenas a partir do resumo.
-
 \begin{table*}[t]
 \caption{Matriz de revis\~ao de literatura}
 \label{tab:literatura}
@@ -272,6 +250,29 @@ Suresh \emph{et al.}, 2025b~\cite{b26} & BLE \emph{Channel Sounding}: RSSI, fase
 \end{tabular}
 \end{table*}
 
+\subsection{Protocolo de busca}
+
+A busca seguiu um protocolo reprodut\'ivel, registrado para permitir repeti\c{c}\~ao independente.
+
+\textbf{Base e execu\c{c}\~ao.} A busca foi executada no OpenAlex, \'indice bibliogr\'afico aberto que agrega os registros de IEEE Xplore, ACM Digital Library, USENIX, Springer e demais editoras, por meio de sua interface de programa\c{c}\~ao (API) p\'ublica, com as \emph{strings} aplicadas a t\'itulo e resumo. A escolha de um \'indice aberto permite que qualquer leitor repita a consulta sem acesso institucional; o \emph{script}, os registros brutos e a planilha de triagem acompanham o reposit\'orio do trabalho. IEEE Xplore, ACM Digital Library e Scopus n\~ao foram consultados diretamente, o que se registra como limita\c{c}\~ao. A busca foi complementada por \emph{snowballing} a partir dos trabalhos inclu\'idos e do SoK de Bianchi \emph{et al.}~\cite{b2}, e por fontes setoriais oficiais (Bluetooth \emph{Special Interest Group}, SIG, Car Connectivity Consortium e \emph{advisories} t\'ecnicos de laborat\'orios identific\'aveis).
+
+\textbf{\emph{Strings}.} S1, principal: \emph{(``BLE'' OR ``digital key'' OR ``phone as a key'') AND (relay OR relaying) AND (latency OR ranging OR ``distance bounding'')}. S2, complementar, para o contexto automotivo: \emph{(``relay attack'' OR ``distance bounding'') AND (PKES OR ``digital key'' OR BLE OR UWB) AND (vehicle OR automotive)}.
+
+\textbf{Data de corte.} 17/08/2026, aplicada como limite de data de publica\c{c}\~ao dos registros; a consulta foi executada em 08/11/2026. P\'aginas vivas e \emph{advisories} s\~ao arquivados na data de acesso.
+
+\textbf{Inclus\~ao.} Trabalho prim\'ario sobre relay contra controle de acesso por proximidade, ou sobre a seguran\c{c}a de mecanismos de \emph{ranging}, com avalia\c{c}\~ao experimental e aderente ao portador BLE; como contraste para a RQ3, entram tamb\'em estudos experimentais de \emph{ranging} seguro em UWB. Ingl\^es ou portugu\^es.
+
+\textbf{Exclus\~ao.} Duplicatas; portador LF/UHF ou sem rela\c{c}\~ao com BLE; aus\^encia de avalia\c{c}\~ao experimental de relay ou de \emph{ranging}; trabalho n\~ao prim\'ario (revis\~ao); objeto fora do dom\'inio de acesso por proximidade; dados insuficientes para extra\c{c}\~ao.
+
+\textbf{Sele\c{c}\~ao.} A \emph{string} S1 retornou 60 registros e a S2, 26 (86 no total); removidas 4 duplicatas, restaram 82. A triagem por t\'itulo excluiu 54 registros fora do dom\'inio, em sua maioria trabalhos sobre redes \emph{mesh} BLE e retransmiss\~ao em Internet das Coisas (IoT), que usam ``relay'' em outro sentido. A triagem por resumo avaliou 28 registros e excluiu 20: 13 por portador LF/UHF ou sem rela\c{c}\~ao com BLE, 4 por aus\^encia de avalia\c{c}\~ao experimental de relay ou de \emph{ranging}, 2 por n\~ao serem prim\'arios e 1 por objeto fora do dom\'inio. Dos 8 eleg\'iveis, 1 foi exclu\'ido por dados insuficientes (resumo sem resultados e texto integral inacess\'ivel), e 7 foram inclu\'idos~\cite{b3,b10,b22,b23,b24,b25,b26}. O \emph{snowballing} acrescentou 6 trabalhos prim\'arios~\cite{b1,b4,b5,b6,b7,b8} e 2 documentos de contexto~\cite{b2,b9}. A justificativa de cada exclus\~ao est\'a na planilha de triagem; os casos amb\'iguos foram revisados pelo segundo autor.
+
+\textbf{Qualidade.} Cada fonte \'e avaliada por autoridade (revis\~ao por pares, ve\'iculo), transpar\^encia do m\'etodo, disponibilidade de artefatos, validade dos resultados, ader\^encia ao recorte e limita\c{c}\~oes declaradas, resumidas em alta, m\'edia ou baixa na Tabela~\ref{tab:literatura}. Quando o texto integral n\~ao estava acess\'ivel aos autores, os dados foram extra\'idos do resumo, e a tabela o indica.
+
+\subsection{Matriz de literatura}
+
+A Tabela~\ref{tab:literatura} traz uma linha por estudo ou documento prim\'ario, com tecnologia e alvo, plataforma, \emph{baseline}, dist\^ancia, lat\^encia, resultado e mitiga\c{c}\~ao, limita\c{c}\~oes, v\'inculo com as RQs e qualidade. ``N/D'' indica valor n\~ao divulgado na fonte; ``(resumo)'' indica extra\c{c}\~ao feita apenas a partir do resumo.
+
+
 \subsection{Lacuna demonstrada}
 
 No corpus selecionado at\'e a data de corte, a literatura demonstra a viabilidade do relay tanto em PKES cl\'assico~\cite{b1} quanto em BLE \emph{phone-as-a-key}~\cite{b3,b4,b25}, e prop\~oe detectores e mecanismos de \emph{ranging} para BLE~\cite{b22,b23,b24,b26} e UWB~\cite{b5,b6,b7,b8,b10}. A Tabela~\ref{tab:literatura} mostra, por\'em, que nenhum dos estudos BLE inclu\'idos compara, na mesma bancada, uma condi\c{c}\~ao sem relay com uma condi\c{c}\~ao com relay sob lat\^encia e dist\^ancia controladas, relatando a decis\~ao de autentica\c{c}\~ao com repeti\c{c}\~oes. Os trabalhos de detec\c{c}\~ao medem a acur\'acia do detector ou do \emph{ranging}, e n\~ao o efeito do relay sobre a decis\~ao de autentica\c{c}\~ao. A lacuna n\~ao \'e a exist\^encia do relay, conhecida desde 2011~\cite{b1}, mas a aus\^encia de uma caracteriza\c{c}\~ao controlada e reprodut\'ivel, com \emph{baseline}, no portador BLE.
@@ -295,6 +296,7 @@ Cada hip\'otese \'e acompanhada da evid\^encia que a sustentaria e da que a enfr
 \item \textbf{H2} (RQ2) --- A falha de autentica\c{c}\~ao decorre mais da implementa\c{c}\~ao e do \emph{timeout} do que da dist\^ancia f\'isica. Sustentada se a taxa de sucesso variar com o limite temporal do verificador e pouco com a dist\^ancia; enfraquecida se a taxa cair com a dist\^ancia mesmo com limite temporal folgado, acompanhada de aumento de perda de pacotes.
 \item \textbf{H3} (RQ3) --- O RSSI n\~ao acrescenta poder discriminante est\'avel depois de controlar ambiente e pot\^encia. Sustentada se, com pot\^encia de transmiss\~ao fixa, o RSSI medido pelo verificador depender da posi\c{c}\~ao do Relay~B e n\~ao da posi\c{c}\~ao da chave; enfraquecida se o RSSI separar as condi\c{c}\~oes de forma consistente entre campanhas.
 \end{itemize}
+
 
 \FloatBarrier
 
@@ -347,22 +349,20 @@ A Fig.~\ref{fig:arquitetura_ble} apresenta a arquitetura da bancada, com os ativ
 \begin{figure*}[t]
 \centering
 \begin{tikzpicture}[
-  node distance=8mm and 15mm,
-  box/.style={draw, rounded corners, align=center, font=\footnotesize, minimum height=12mm, minimum width=25mm, fill=gray!8},
+  box/.style={draw, rounded corners, align=center, font=\footnotesize, minimum height=14mm, text width=27mm, fill=gray!8},
   atk/.style={box, fill=red!8},
-  obs/.style={box, dashed, fill=white},
   lbl/.style={font=\scriptsize, align=center},
-  boundary/.style={draw, dashed, inner sep=5mm},
+  boundary/.style={draw, dashed, inner sep=4mm},
   >=Latex
 ]
-\node[box] (chave) {Emulador de chave\\(CYD, firmware da chave,\\\emph{perif\'erico})};
-\node[atk, right=of chave] (relA) {Relay A\\(CYD, \emph{central})\\rel\'ogio, registro CSVA};
-\node[atk, right=28mm of relA] (relB) {Relay B\\(CYD, \emph{perif\'erico})\\rel\'ogio, registro CSVB};
-\node[box, right=of relB] (veic) {Verificador (ve\'iculo)\\(CYD, BLE 4.2,\\\emph{central})\\decis\~ao, $t_0$, $t_1$ no seu rel\'ogio};
+\node[box] (chave) {Emulador de chave\\(CYD, \emph{perif\'erico})};
+\node[atk, right=17mm of chave] (relA) {Relay A\\(CYD, \emph{central})\\registro CSVA};
+\node[atk, right=24mm of relA] (relB) {Relay B\\(CYD, \emph{perif\'erico})\\registro CSVB};
+\node[box, right=17mm of relB] (veic) {Verificador (ve\'iculo)\\(CYD, \emph{central})\\decis\~ao, $t_0$ e $t_1$};
 
-\draw[<->] (chave) -- (relA) node[midway, above=1mm, lbl]{BLE, RF 2,4\,GHz\\GATT};
-\draw[<->] (relA) -- (relB) node[midway, above=1mm, lbl]{ESP-NOW, RF 2,4\,GHz\\(dist\^ancia vari\'avel)};
-\draw[<->] (relB) -- (veic) node[midway, above=1mm, lbl]{BLE, RF 2,4\,GHz\\GATT};
+\draw[<->] (chave) -- (relA) node[midway, above=0.5mm, lbl]{BLE\\(GATT)};
+\draw[<->] (relA) -- (relB) node[midway, above=0.5mm, lbl]{ESP-NOW\\(dist\^ancia\\vari\'avel)};
+\draw[<->] (relB) -- (veic) node[midway, above=0.5mm, lbl]{BLE\\(GATT)};
 
 \node[boundary, fit=(relA)(relB), label={[font=\scriptsize]above:n\~ao confi\'avel: n\'os e enlace sob controle do atacante}] (fronteira) {};
 
@@ -482,6 +482,24 @@ A campanha seguiu o desenho acima, com os desvios a seguir, todos tratados como 
 \label{sec:causal}
 
 Esta se\c{c}\~ao responde a dez perguntas sobre o evento, suas causas, seus impactos e seus riscos, e separa, em todas as tabelas e figuras, o que \'e fato documentado [F], infer\^encia dos autores [I], hip\'otese testada na bancada [H] e recomenda\c{c}\~ao [R]. A confian\c{c}a de cada conclus\~ao \'e graduada em alta (A), m\'edia (M) ou baixa (B). A aplicabilidade dos registros e taxonomias de vulnerabilidade est\'a na Tabela~\ref{tab:registros}: nenhum deles \'e atribu\'ido de forma gen\'erica, pois o objeto \'e uma propriedade de protocolo e de projeto, e n\~ao a vulnerabilidade de um produto e vers\~ao espec\'ificos.
+
+\begin{table*}[t]
+\caption{Aplicabilidade de registros e taxonomias. CVE: \emph{Common Vulnerabilities and Exposures}; NVD: \emph{National Vulnerability Database}; CWE: \emph{Common Weakness Enumeration}; CVSS: \emph{Common Vulnerability Scoring System}; KEV: \emph{Known Exploited Vulnerabilities}; EPSS: \emph{Exploit Prediction Scoring System}.}
+\label{tab:registros}
+\centering
+\footnotesize
+\begin{tabular}{L{2.6cm}L{13.4cm}}
+\toprule
+\textbf{Registro} & \textbf{Aplica\c{c}\~ao a este caso} \\
+\midrule
+CVE & N\~ao atribu\'ido: o relay explora uma propriedade de protocolo. Na NVD (consulta em 08/11/2026), nenhum CVE cobre o relay BLE de~\cite{b3,b4,b25}. O \'unico CVE de relay contra acesso veicular localizado, o CVE-2020-15912, trata de relay NFC com o cart\~ao-chave do Tesla Model~3, outro portador; o CVE-2018-16806 (PKES do Tesla Model~S) \'e de clonagem por cifra fraca, n\~ao de relay \\
+CWE & N\~ao atribu\'ido: n\~ao h\'a defeito de c\'odigo; a falha \'e de requisito \\
+CVSS, KEV, EPSS & N\~ao aplic\'aveis sem CVE \\
+MITRE ATT\&CK & N\~ao mapeado: nenhuma t\'ecnica descreve a f\'isica do relay de r\'adio \\
+CAPEC & Aproxima\c{c}\~ao conceitual com \emph{Adversary in the Middle} (CAPEC-94)~\cite{b21} [I], sem equival\^encia exata \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
 \subsection{Objeto da an\'alise e estatuto das evid\^encias}
 
@@ -690,12 +708,12 @@ R4 & Perda agregada atribu\'ivel a relay & --- & --- & N\~ao classificado & --- 
 
 \textbf{Risco residual (Pergunta 10).} Mesmo com a causa raiz tratada, permanecem: (i) ataques de redu\c{c}\~ao de dist\^ancia contra o pr\'oprio \emph{ranging}~\cite{b3,b6,b7,b8}; (ii) a frota legada, que n\~ao \'e atualiz\'avel por software sem hardware de \emph{ranging} [I]; e (iii) fora do escopo deste trabalho, mecanismos de furto que ignoram a prova de proximidade~\cite{b17,b18}. No pr\'oprio experimento, os riscos de pesquisa e seu tratamento est\~ao na Tabela~\ref{tab:riscos_pesquisa}, seguindo as amea\c{c}as \`a validade de~\cite{b12}.
 
-\begin{table}[h]
+\begin{table*}[t]
 \caption{Riscos da pesquisa (validade) e tratamento}
 \label{tab:riscos_pesquisa}
 \centering
 \footnotesize
-\begin{tabular}{L{0.4cm}L{2.6cm}L{2.7cm}L{0.9cm}}
+\begin{tabular}{L{0.6cm}L{5.4cm}L{7.4cm}L{2.0cm}}
 \toprule
 \textbf{ID} & \textbf{Risco} & \textbf{Tratamento} & \textbf{Resid.} \\
 \midrule
@@ -709,7 +727,7 @@ V7 & Uso indevido da bancada & Bancada fechada; segredo sem valor externo & Baix
 V8 & PHY fixo em 1M pelo verificador BLE~4.2 (externa) & Declarado; sem generaliza\c{c}\~ao a 2M e \emph{Coded} & M\'edio (aceito) \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 \subsection{Compara\c{c}\~ao com outros casos}
 
@@ -781,23 +799,7 @@ Possibilidade te\'orica $\times$ consequ\^encia confirmada & Extrapolar a PoC pa
 \end{tabular}
 \end{table*}
 
-\begin{table}[h]
-\caption{Aplicabilidade de registros e taxonomias. CVE: \emph{Common Vulnerabilities and Exposures}; NVD: \emph{National Vulnerability Database}; CWE: \emph{Common Weakness Enumeration}; CVSS: \emph{Common Vulnerability Scoring System}; KEV: \emph{Known Exploited Vulnerabilities}; EPSS: \emph{Exploit Prediction Scoring System}.}
-\label{tab:registros}
-\centering
-\footnotesize
-\begin{tabular}{L{1.5cm}L{5.5cm}}
-\toprule
-\textbf{Registro} & \textbf{Aplica\c{c}\~ao a este caso} \\
-\midrule
-CVE & N\~ao atribu\'ido: o relay explora uma propriedade de protocolo. Na NVD (consulta em 08/11/2026), nenhum CVE cobre o relay BLE de~\cite{b3,b4,b25}. O \'unico CVE de relay contra acesso veicular localizado, o CVE-2020-15912, trata de relay NFC com o cart\~ao-chave do Tesla Model~3, outro portador; o CVE-2018-16806 (PKES do Tesla Model~S) \'e de clonagem por cifra fraca, n\~ao de relay \\
-CWE & N\~ao atribu\'ido: n\~ao h\'a defeito de c\'odigo; a falha \'e de requisito \\
-CVSS, KEV, EPSS & N\~ao aplic\'aveis sem CVE \\
-MITRE ATT\&CK & N\~ao mapeado: nenhuma t\'ecnica descreve a f\'isica do relay de r\'adio \\
-CAPEC & Aproxima\c{c}\~ao conceitual com \emph{Adversary in the Middle} (CAPEC-94)~\cite{b21} [I], sem equival\^encia exata \\
-\bottomrule
-\end{tabular}
-\end{table}
+
 
 \FloatBarrier
 
