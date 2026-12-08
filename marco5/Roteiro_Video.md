@@ -2,11 +2,13 @@
 
 **O que o professor pediu (e-mail de 30/11):** vídeo de 20 a 25 minutos, no YouTube como **não listado**, apresentando todo o estudo de caso: histórico do caso, descrição do ataque ou abordagem, documentos comprobatórios (artigos, CVEs etc.), hipóteses e alguns casos sugeridos (ou não testados) e a análise do grupo, tirada do artigo. Junto, o link dos slides em PPTX.
 
+**Ordem (07/12):** a análise causal passou para depois dos casos não testados, para o Ricardo apresentar do slide 7 ao 15 sem interrupção e o Johny fechar do 16 ao 20.
+
 **Base:** `Apresentacao_Seminário_V2.pptx` (14 slides) e o artigo final (`artigo-final/artigo-final-pt.pdf`). O vídeo usa 20 slides: os 14 do seminário, ajustados, e **6 novos** (marcados com **NOVO**).
 
 **Tempo previsto:** cerca de 23 min (Johny ≈ 12 min, Ricardo ≈ 11 min).
 
-**Tempo medido na simulação final (06/12):** 22 min 08 s (Johny 11:27, Ricardo 10:41), com a voz do Ricardo clonada e ajustada e a do Johny sintética. Uma primeira simulação, antes dos trechos extras dos slides 5, 9, 11, 12, 14, 18 e 19, deu 19 min 15 s, abaixo do mínimo; por isso eles foram acrescentados. Depois da simulação, as falas dos slides 8, 10, 11, 12 e 17 cresceram com as correções da revisão de 07/12 (cerca de 40 s a mais), de modo que o total estimado fica perto de 22 min 50 s. Ao gravar, falem sem pressa e façam pausas nas trocas de slide; se ainda ficar curto, dá para estender os slides 9 (Fig. 7), 11 (curva da varredura) ou 14 (barreiras).
+**Tempo medido na simulação final (06/12):** 22 min 08 s (Johny 11:27, Ricardo 10:41), com a voz do Ricardo clonada e ajustada e a do Johny sintética. Uma primeira simulação, antes dos trechos extras dos slides 5, 9, 11, 12, 16 (análise causal), 18 e 19, deu 19 min 15 s, abaixo do mínimo; por isso eles foram acrescentados. Depois da simulação, as falas dos slides 8, 10, 11, 12 e 17 cresceram com as correções da revisão de 07/12 (cerca de 40 s a mais), de modo que o total estimado fica perto de 22 min 50 s. Ao gravar, falem sem pressa e façam pausas nas trocas de slide; se ainda ficar curto, dá para estender os slides 9 (Fig. 7), 11 (curva da varredura) ou 16 (barreiras, na análise causal).
 
 | # | Slide | Quem | Tempo | Item pedido pelo professor |
 |---|---|---|---|---|
@@ -23,9 +25,9 @@
 | 11 | Resultado 3: o limite de efetividade | Ricardo | 1:15 | Análise do grupo |
 | 12 | Resultado 4: um limite apertado | Ricardo | 1:20 | Análise do grupo |
 | 13 | Resultado 5: RTT, RSSI e falhas | Ricardo | 1:10 | Análise do grupo |
-| 14 | Análise causal | Johny | 1:20 | Análise do grupo |
-| 15 | **NOVO** Controles: o que funciona contra o relay | Ricardo | 1:15 | Análise do grupo |
-| 16 | **NOVO** Casos sugeridos e não testados | Ricardo | 1:20 | Casos não testados |
+| 14 | **NOVO** Controles: o que funciona contra o relay | Ricardo | 1:15 | Análise do grupo |
+| 15 | **NOVO** Casos sugeridos e não testados | Ricardo | 1:20 | Casos não testados |
+| 16 | Análise causal | Johny | 1:20 | Análise do grupo |
 | 17 | Respostas às RQs e hipóteses | Johny | 1:10 | Hipóteses |
 | 18 | Limitações | Johny | 1:00 | |
 | 19 | Contribuição e o que se generaliza | Johny | 1:00 | Análise do grupo |
@@ -166,20 +168,11 @@
 **Na tela:** (slide 9 do seminário) RTT AUC 1,00; RSSI −56 × −46 dBm; o Relay B a 12 cm do carro.
 
 **Fala:**
-> E o sinal de rádio, denuncia o relay? O tempo de resposta separa os dois grupos por completo, o que era esperado com 280 ms a mais. O RSSI, a intensidade do sinal, também separa: uns −56 dBm direto e −46 com relay. Parece ótimo, mas o motivo é a geometria. Com relay, o verificador está conversando com o Relay B, a 12 centímetros dele, e não com a chave, a 2,24 metros. O RSSI diz com quem o verificador está falando; ele não detecta o relay. Pra testar direito, precisaria de um layout com relay e chave à mesma distância do carro. Um último dado: quando os relays mandavam em *broadcast*, sem confirmação, 11 de 150 rodadas se perderam. Em *unicast*, com confirmação, nenhuma. Johny, e o que isso tudo significa?
+> E o sinal de rádio, denuncia o relay? O tempo de resposta separa os dois grupos por completo, o que era esperado com 280 ms a mais. O RSSI, a intensidade do sinal, também separa: uns −56 dBm direto e −46 com relay. Parece ótimo, mas o motivo é a geometria. Com relay, o verificador está conversando com o Relay B, a 12 centímetros dele, e não com a chave, a 2,24 metros. O RSSI diz com quem o verificador está falando; ele não detecta o relay. Pra testar direito, precisaria de um layout com relay e chave à mesma distância do carro. Um último dado: quando os relays mandavam em *broadcast*, sem confirmação, 11 de 150 rodadas se perderam. Em *unicast*, com confirmação, nenhuma. E o que isso diz sobre as defesas?
 
 ---
 
-## Slide 14 — Análise causal (Johny, 1:20)
-
-**Na tela:** (slide 10 do seminário) causa imediata, causa raiz, Ishikawa ou árvore causal; impacto comprovado × potencial.
-
-**Fala:**
-> A gente separou causa imediata de causa raiz. A causa imediata é o carro aceitar uma resposta válida que chegou por um caminho mais longo. Mas a causa raiz é de projeto: o requisito "a chave tem que estar perto" não é verificável, porque não existe nenhuma prova de proximidade ligada à decisão de abrir. É uma falha sistêmica, não um erro do usuário. Mesmo quem faz tudo certo pode ser atacado se a chave estiver ao alcance. Também separamos o que está comprovado do que é só potencial. Comprovado: abrir e ligar o carro, em provas de conceito de outros autores. Potencial: furto em larga escala por relay BLE, perda financeira, fechaduras de casa. Isso as fontes não estabelecem, e a gente não afirma. E as barreiras? A autenticação criptográfica existia e funcionou, mas não foi feita pra isso: o segredo nunca é violado. O limite de tempo existia, mas era folgado no produto avaliado pelo NCC Group. E o RSSI, que alguns carros usam como filtro, é contornado amplificando o sinal. Ou seja, as barreiras que existiam não tratam a causa raiz.
-
----
-
-## Slide 15 — NOVO: Controles: o que funciona contra o relay (Ricardo, 1:15)
+## Slide 14 — NOVO: Controles: o que funciona contra o relay (Ricardo, 1:15)
 
 **Na tela:** a Tabela "Controles, causa tratada e evidência de eficácia" do artigo, resumida em 5 linhas:
 - Prova de proximidade (UWB, *Channel Sounding*, *distance bounding*): trata a **causa**; literatura; não testado aqui
@@ -189,11 +182,11 @@
 - PIN para dirigir, bolsa de Faraday: tratam a **consequência** ou a **pré-condição**; não avaliados
 
 **Fala:**
-> Com a causa clara, dá pra avaliar as defesas. A pergunta é: o controle ataca a causa ou só o sintoma? Só uma família ataca a causa: medir a distância de verdade, com UWB, com o *Channel Sounding* do Bluetooth 6 ou com *distance bounding*. Isso a gente não testou, o ESP32 não tem esse hardware, e a literatura mostra que até essas medições podem ser atacadas. O resto trata sintoma. O limite de tempo de resposta a gente mediu: ajuda, mas deixa passar 2,6%. Apertar o *timeout* do verificador diminui o orçamento do atacante, mas tem que respeitar a cauda das respostas honestas. E o RSSI, na nossa bancada, não serviu. Já o PIN pra dirigir e a bolsa de Faraday não tratam a causa: um evita a consequência, o outro tira a chave do alcance. Funcionam, mas dependem do usuário.
+> Com esses números, dá pra avaliar as defesas. A pergunta é: o controle ataca a causa, que é o carro nunca medir de verdade a distância da chave, ou só o sintoma? Só uma família ataca a causa: medir a distância de verdade, com UWB, com o *Channel Sounding* do Bluetooth 6 ou com *distance bounding*. Isso a gente não testou, o ESP32 não tem esse hardware, e a literatura mostra que até essas medições podem ser atacadas. O resto trata sintoma. O limite de tempo de resposta a gente mediu: ajuda, mas deixa passar 2,6%. Apertar o *timeout* do verificador diminui o orçamento do atacante, mas tem que respeitar a cauda das respostas honestas. E o RSSI, na nossa bancada, não serviu. Já o PIN pra dirigir e a bolsa de Faraday não tratam a causa: um evita a consequência, o outro tira a chave do alcance. Funcionam, mas dependem do usuário.
 
 ---
 
-## Slide 16 — NOVO: Casos sugeridos e não testados (Ricardo, 1:20)
+## Slide 15 — NOVO: Casos sugeridos e não testados (Ricardo, 1:20)
 
 **Na tela:** lista "o que não testamos e o que esperamos":
 - Chave em **smartphone** real (pilha Bluetooth com latência própria)
@@ -205,7 +198,16 @@
 - **UWB / Channel Sounding** contra o relay
 
 **Fala:**
-> O professor pediu pra gente falar do que não foi testado, e isso é importante pra não esticar a conclusão. Primeiro, a nossa chave é um ESP32, não um celular; um celular tem a própria pilha Bluetooth, com outra latência. Segundo, o nosso relay é de aplicação, ele termina duas conexões e as junta. Relays mais sofisticados, como o de enlace do NCC, que acrescenta 8 ms, ou o analógico, de nanossegundos, são bem mais rápidos, e os nossos 280 ms não dizem nada sobre eles. Terceiro, com criptografia de enlace o nosso relay nem funcionaria, porque cada relay teria que parear. Quarto, distância: a gente não chegou na distância de falha. Um cálculo com o *datasheet* sugere que o túnel alcançaria de 50 metros a uns 2 km, mas é modelo, não medição. E faltam o teste justo do RSSI, os outros modos de rádio do BLE 5 e testar o relay contra UWB. Cada um desses é um próximo experimento.
+> O professor pediu pra gente falar do que não foi testado, e isso é importante pra não esticar a conclusão. Primeiro, a nossa chave é um ESP32, não um celular; um celular tem a própria pilha Bluetooth, com outra latência. Segundo, o nosso relay é de aplicação, ele termina duas conexões e as junta. Relays mais sofisticados, como o de enlace do NCC, que acrescenta 8 ms, ou o analógico, de nanossegundos, são bem mais rápidos, e os nossos 280 ms não dizem nada sobre eles. Terceiro, com criptografia de enlace o nosso relay nem funcionaria, porque cada relay teria que parear. Quarto, distância: a gente não chegou na distância de falha. Um cálculo com o *datasheet* sugere que o túnel alcançaria de 50 metros a uns 2 km, mas é modelo, não medição. E faltam o teste justo do RSSI, os outros modos de rádio do BLE 5 e testar o relay contra UWB. Cada um desses é um próximo experimento. Johny, e por que esse problema continua aberto há tanto tempo?
+
+---
+
+## Slide 16 — Análise causal (Johny, 1:20)
+
+**Na tela:** (slide 10 do seminário) causa imediata, causa raiz, Ishikawa ou árvore causal; impacto comprovado × potencial.
+
+**Fala:**
+> Valeu, Ricardo. Pra responder isso, a gente separou causa imediata de causa raiz. A causa imediata é o carro aceitar uma resposta válida que chegou por um caminho mais longo. Mas a causa raiz é de projeto: o requisito "a chave tem que estar perto" não é verificável, porque não existe nenhuma prova de proximidade ligada à decisão de abrir. É uma falha sistêmica, não um erro do usuário. Mesmo quem faz tudo certo pode ser atacado se a chave estiver ao alcance. Também separamos o que está comprovado do que é só potencial. Comprovado: abrir e ligar o carro, em provas de conceito de outros autores. Potencial: furto em larga escala por relay BLE, perda financeira, fechaduras de casa. Isso as fontes não estabelecem, e a gente não afirma. E as barreiras? A autenticação criptográfica existia e funcionou, mas não foi feita pra isso: o segredo nunca é violado. O limite de tempo existia, mas era folgado no produto avaliado pelo NCC Group. E o RSSI, que alguns carros usam como filtro, é contornado amplificando o sinal. Ou seja, as barreiras que existiam não tratam a causa raiz.
 
 ---
 
@@ -254,7 +256,7 @@
 
 # Ajustes nos slides para o vídeo (T31)
 
-- Criar os 6 slides novos (2, 4, 5, 10, 15 e 16), com o conteúdo de "Na tela" acima.
+- Criar os 6 slides novos (2, 4, 5, 10, 14 e 15), com o conteúdo de "Na tela" acima.
 - Slide 8 (antigo 5) e slide 18 (antigo 11): "10 a 28 campanhas por condição" (o 11 já foi corrigido; conferir a nota do 5).
 - Slide 1: o título novo, com "Medição Experimental".
 - Slide 20 (antigo 14): tirar a lista de pendências do Marco 5 (hashes, IA e prazos já foram resolvidos) e pôr repositório, hashes e a linha de uso de IA.
