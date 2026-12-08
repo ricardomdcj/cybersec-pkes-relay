@@ -6,7 +6,7 @@
 
 **Tempo previsto:** cerca de 23 min (Johny ≈ 12 min, Ricardo ≈ 11 min).
 
-**Tempo medido na simulação final (06/12):** 22 min 08 s (Johny 11:27, Ricardo 10:41), com a voz do Ricardo clonada e ajustada e a do Johny sintética. Uma primeira simulação, antes dos trechos extras dos slides 5, 9, 11, 12, 14, 18 e 19, deu 19 min 15 s, abaixo do mínimo; por isso eles foram acrescentados. Ao gravar, falem sem pressa e façam pausas nas trocas de slide; se ainda ficar curto, dá para estender os slides 9 (Fig. 7), 11 (curva da varredura) ou 14 (barreiras).
+**Tempo medido na simulação final (06/12):** 22 min 08 s (Johny 11:27, Ricardo 10:41), com a voz do Ricardo clonada e ajustada e a do Johny sintética. Uma primeira simulação, antes dos trechos extras dos slides 5, 9, 11, 12, 14, 18 e 19, deu 19 min 15 s, abaixo do mínimo; por isso eles foram acrescentados. Depois da simulação, as falas dos slides 8, 10, 11, 12 e 17 cresceram com as correções da revisão de 07/12 (cerca de 40 s a mais), de modo que o total estimado fica perto de 22 min 50 s. Ao gravar, falem sem pressa e façam pausas nas trocas de slide; se ainda ficar curto, dá para estender os slides 9 (Fig. 7), 11 (curva da varredura) ou 14 (barreiras).
 
 | # | Slide | Quem | Tempo | Item pedido pelo professor |
 |---|---|---|---|---|
@@ -107,7 +107,7 @@
 
 ## Slide 7 — A bancada (Ricardo, 1:15)
 
-**Na tela:** (slide 4 do seminário) as quatro placas, a região tracejada não confiável e o *baseline* pontilhado.
+**Na tela:** (slide 4 do seminário) as quatro placas, a região tracejada não confiável e o *baseline* pontilhado. Se possível, a Fig. 3 do artigo: os três layouts, com o Relay B a 12 cm do carro.
 
 **Fala:**
 > Valeu, Johny. Com quatro placas baratas, a gente montou um carro, uma chave e dois atacantes. Cada placa é uma CYD, que é basicamente um ESP32 com uma telinha. Uma faz o papel da chave, outra faz o carro, que a gente chama de verificador, e as outras duas são os relays, A e B, que conversam entre si por ESP-NOW. O verificador manda pra chave um número aleatório de 16 bytes, o *nonce*, e a chave responde com um HMAC-SHA256 desse número, feito com um segredo que os dois compartilham. Quem cronometra é um relógio só, o do verificador, com resolução de 1 microssegundo. E ele só autentica se a assinatura estiver certa e chegar em até 2 segundos. Pra ter referência, a gente também mediu a chave ligada direto no verificador, sem relay. E reforçando: é bancada fechada, equipamento nosso, segredo de bancada sem valor fora dela.
@@ -121,7 +121,7 @@
 **Na tela:** (slide 5 do seminário) desenho e estatística. Atualizar: "10 a 28 campanhas por condição".
 
 **Fala:**
-> Cinquenta medições seguidas não valem por cinquenta, valem por uma. Explico: uma campanha são 50 rodadas, e cada rodada é um desafio com a resposta. Só que as rodadas de uma campanha se parecem demais, porque caem na mesma fase da conexão Bluetooth. Se a gente contasse cada uma como independente, ia parecer muito mais evidência do que tem. Então a unidade de análise é a campanha. No total foram 137 campanhas válidas, 6850 rodadas, em três distâncias, 0,52, 0,99 e 2,24 metros, alternando com e sem relay, e cada campanha começando num instante aleatório. Os intervalos de confiança vêm de reamostrar campanhas, o *bootstrap*, e o tamanho do efeito é o delta de Cliff, que vai de menos 1 a 1: 1 quer dizer que os grupos não se misturam. Um ponto que a gente declara: o plano era ter 30 campanhas por condição, e a gente ficou com 10 em duas distâncias e 28 na terceira. Isso dá pra enxergar efeitos grandes, como o do relay, mas não diferenças pequenas.
+> Cinquenta medições seguidas não valem por cinquenta, valem por uma. Explico: uma campanha são 50 rodadas, e cada rodada é um desafio com a resposta. Só que as rodadas de uma campanha se parecem demais, porque caem na mesma fase da conexão Bluetooth. Se a gente contasse cada uma como independente, ia parecer muito mais evidência do que tem. Então a unidade de análise é a campanha. No total foram 137 campanhas válidas, 6850 rodadas, em três distâncias medidas com trena, 0,52, 0,99 e 2,24 metros, alternando com e sem relay, e cada campanha começando num instante aleatório. E pra garantir que o verificador estava falando mesmo com o relay, a gente confere o *nonce*: toda rodada com relay aparece também no registro do Relay B. Os intervalos de confiança vêm de reamostrar campanhas, o *bootstrap*, e o tamanho do efeito é o delta de Cliff, que vai de menos 1 a 1: 1 quer dizer que os grupos não se misturam. Um ponto que a gente declara: o plano era ter 30 campanhas por condição, e a gente ficou com 10 em duas distâncias e 28 na terceira. Isso dá pra enxergar efeitos grandes, como o do relay, mas não diferenças pequenas.
 
 ---
 
@@ -139,7 +139,7 @@
 **Na tela:** uma barra empilhada ou a Tabela 15 do artigo (2,24 m, 28 campanhas): verificador ↔ Relay B **156 ms**; túnel ESP-NOW **24,5 ms**; Relay A ↔ chave **207 ms**. Comparação: enlace direto honesto ≈ 78 ms.
 
 **Fala:**
-> Esse foi um ponto que o professor pediu no parecer: separar de onde vem o atraso. Cada relay registra quanto tempo ele levou entre receber o desafio e devolver a resposta. Com esses dois tempos, dá pra quebrar cada rodada em três pedaços sem precisar sincronizar relógios. O resultado: o túnel ESP-NOW entre os relays custa só uns 25 ms, e quase não varia. O grosso está nos dois enlaces Bluetooth que o relay acrescenta: uns 156 ms do lado do carro e uns 207 do lado da chave, contra uns 78 do enlace direto. A nossa leitura é que cada enlace precisa esperar o próximo evento da conexão, e as duas conexões do relay não estão alinhadas. Isso é uma inferência nossa. E o que fica de fora: o processamento dentro das placas não foi separado do tempo de rádio, e a reconexão não entra, porque as rodadas correm com a conexão já aberta.
+> Esse foi um ponto que o professor pediu no parecer: separar de onde vem o atraso. Cada relay registra quanto tempo ele levou entre receber o desafio e devolver a resposta. Com esses dois tempos, dá pra quebrar cada rodada em três pedaços sem precisar sincronizar relógios. O resultado: o túnel ESP-NOW entre os relays custa só uns 25 ms, e quase não varia. O grosso está nos dois enlaces Bluetooth que o relay acrescenta: uns 156 ms do lado do carro e uns 207 do lado da chave, contra uns 78 do enlace direto. Parte disso é esperar o próximo evento da conexão, porque as duas conexões do relay não estão alinhadas. Só que isso explica no máximo uns 50 ms por enlace, e não os 80 a 130 a mais que a gente viu. O resto provavelmente é processamento dentro das placas, que a gente não separou do tempo de rádio. Por isso os 280 ms descrevem esta implementação, e não o mínimo de um relay. E a reconexão não entra, porque as rodadas correm com a conexão já aberta.
 
 ---
 
@@ -157,7 +157,7 @@
 **Na tela:** (slide 8 do seminário) a sequência 150 ms → teste independente → 160 ms → replicação; a curva de operação.
 
 **Fala:**
-> Então basta apertar o limite? Um limite apertado pega o relay, mas também pode barrar o dono. A gente fez isso com cuidado. Primeiro escolheu 150 ms olhando os dados. Aí testou em campanhas novas, e uma rodada honesta levou 150,6 ms: o 150 falhou. Aí a gente fixou 160 ms antes de gravar uma replicação, com 10 campanhas de cada lado. Resultado: nenhuma das 500 rodadas honestas foi rejeitada, a maior levou 143 ms, e 13 das 500 rodadas com relay passaram, 2,6%. Somando as 28 campanhas a 2,24 metros: zero honestas rejeitadas e 1,9% com relay aceitas. O problema é que os tempos se sobrepõem, entre uns 107 e 150 ms, então nenhum limite único zera os dois erros. O limite estreita o ataque, mas não elimina. E a margem sobre a maior rodada honesta é de só uns 9 ms. E de onde vêm essas rodadas com relay que passam abaixo de 160? De poucas campanhas: em cada conjunto, duas campanhas responderam por todas elas, e as outras oito não tiveram nenhuma rodada abaixo de 164 milissegundos. A rodada com relay mais rápida levou 107. A gente acha que é efeito da fase da conexão, mas a causa não foi isolada, e isso está dito no artigo.
+> Então basta apertar o limite? Um limite apertado pega o relay, mas também pode barrar o dono. A gente fez isso com cuidado. Primeiro escolheu 150 ms olhando os dados. Aí testou em campanhas novas, e uma rodada honesta levou 150,6 ms: o 150 falhou. Aí a gente fixou 160 ms antes de gravar uma replicação, com 10 campanhas de cada lado. Resultado: nenhuma das 500 rodadas honestas foi rejeitada, a maior levou 143 ms, e 13 das 500 rodadas com relay passaram, 2,6%. Só esse número da replicação vale como teste. Somando as 28 campanhas a 2,24 metros, que incluem as que a gente usou pra escolher o 160, dá zero honestas rejeitadas e 1,9% com relay aceitas, mas isso é só descrição. E nas outras duas distâncias, em que a resposta honesta é um pouco mais lenta, o 160 também não rejeitou nenhuma das 500 rodadas honestas. O problema é que os tempos se sobrepõem, entre uns 107 e 150 ms, então nenhum limite único zera os dois erros. O limite estreita o ataque, mas não elimina. E a margem sobre a maior rodada honesta é de só uns 9 ms. E de onde vêm essas rodadas com relay que passam abaixo de 160? De poucas campanhas: em cada conjunto, duas campanhas responderam por todas elas, e as outras oito não tiveram nenhuma rodada abaixo de 164 milissegundos. A rodada com relay mais rápida levou 107. A gente acha que é efeito da fase da conexão, mas a causa não foi isolada, e isso está dito no artigo.
 
 ---
 
@@ -250,6 +250,7 @@
 1. **Por que 2,6% das retransmitidas passam em 160 ms, se o relay soma 280 ms?** O RTT mínimo das retransmitidas foi de 107,4 ms, numa cauda rápida concentrada em poucas campanhas (numa de replicação, 8 de 50 rodadas abaixo do limite). É compatível com a fase da conexão, **mas a causa não foi isolada**. Por isso nenhum limite único elimina os dois erros.
 2. **Dez campanhas é pouco?** É, e está declarado. Só afirmamos efeitos grandes; a diferença mínima detectável com 10 por lado é de cerca de 68 ms.
 3. **Funciona em carro real?** Não afirmamos. Vale para a bancada e o mecanismo.
+4. **A chave estava fora do alcance do carro?** Não. Até 2,24 m a chave esteve sempre ao alcance direto do verificador. O estudo mede quanto tempo o relay custa, não quanto ele estende o alcance.
 
 # Ajustes nos slides para o vídeo (T31)
 
