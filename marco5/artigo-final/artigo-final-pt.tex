@@ -28,6 +28,8 @@
 % Permite quebrar URLs longas tambem em hifens e sublinhados.
 \makeatletter\g@addto@macro{\UrlBreaks}{\do\-\do\_}\makeatother
 \extrafloats{100}
+% Permite que a matriz de literatura (quase uma pagina) fique no topo de uma pagina com texto embaixo.
+\renewcommand{\dbltopfraction}{0.92}\renewcommand{\textfraction}{0.06}
 
 % ---- Compatibilidade com a classe IEEE Access ----
 % O tikz carrega o xcolor, que conflita com a spot color (PANTONE) que a classe
@@ -227,7 +229,7 @@ Nenhum ve\'iculo real nem dispositivo de terceiros foi alvo do experimento: todo
 \centering
 \scriptsize
 \setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{L{1.55cm}L{1.75cm}L{1.75cm}L{1.35cm}L{1.35cm}L{1.6cm}L{2.25cm}L{2.05cm}L{1.6cm}}
+\begin{tabular}{L{1.7cm}L{1.9cm}L{1.9cm}L{1.4cm}L{1.4cm}L{1.7cm}L{2.35cm}L{2.2cm}L{1.6cm}}
 \toprule
 \textbf{Trabalho} & \textbf{Tecnologia / alvo} & \textbf{Plataforma} & \textbf{Baseline sem relay} & \textbf{Dist\^ancia} & \textbf{Lat\^encia} & \textbf{Resultado / mitiga\c{c}\~ao} & \textbf{Limita\c{c}\~oes} & \textbf{RQ / qualidade} \\
 \midrule
@@ -297,8 +299,6 @@ Cada hip\'otese \'e acompanhada da evid\^encia que a sustentaria e da que a enfr
 \item \textbf{H3} (RQ3) --- O RSSI n\~ao acrescenta poder discriminante est\'avel depois de controlar ambiente e pot\^encia. Sustentada se, com pot\^encia de transmiss\~ao fixa, o RSSI medido pelo verificador depender da posi\c{c}\~ao do Relay~B e n\~ao da posi\c{c}\~ao da chave; enfraquecida se o RSSI separar as condi\c{c}\~oes de forma consistente entre campanhas.
 \end{itemize}
 
-
-\FloatBarrier
 
 \section{Modelo de Amea\c{c}a}
 \label{sec:ameaca}
@@ -800,8 +800,6 @@ Possibilidade te\'orica $\times$ consequ\^encia confirmada & Extrapolar a PoC pa
 \end{table*}
 
 
-
-\FloatBarrier
 
 \section{Resultados}
 \label{sec:results}
